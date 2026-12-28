@@ -7,7 +7,6 @@ import {
   Eye,
   FileText,
   Lightbulb,
-  Palette,
   Shield,
   Shuffle,
   Users,
@@ -17,7 +16,10 @@ import {
 import { DocsSidebar, type DocNavItem } from "@/components/docs-sidebar";
 
 export const metadata: Metadata = {
-  title: "Documentation - FolioMuse",
+  alternates: { canonical: "/docs" },
+  openGraph: { title: "Documentation | FolioMuse", description: "Learn how the FolioMuse gallery, originality rules and tools work.", url: "/docs", images: ["/api/og"] },
+  twitter: { card: "summary_large_image", title: "Documentation | FolioMuse", description: "Learn how the FolioMuse gallery, originality rules and tools work.", images: ["/api/og"] },
+  title: "Documentation",
   description:
     "Complete documentation for FolioMuse: introduction, how it works, the gallery, MCP agent, originality rules, API reference, and more.",
 };
@@ -231,8 +233,9 @@ export default function DocsPage() {
           <p className="max-w-[65ch] text-lg leading-relaxed text-muted-foreground">
             Everything you need to know about building a portfolio that is
             genuinely your own — informed by real examples, sharpened by AI
-            feedback, assembled with an agent.
+            references, curated design patterns and read-only MCP tools.
           </p>
+          <p className="max-w-[65ch] rounded-lg border border-border bg-muted p-3 text-sm text-muted-foreground">Free gallery browsing and local saves are the public beta. External AI, private accounts, subscriptions and public MCP access require separate production readiness checks. See the <Link href="/mcp" className="text-primary underline">MCP connection status</Link> and <Link href="/pricing" className="text-primary underline">membership roadmap</Link> for current availability.</p>
           <div className="flex gap-3">
             <Link
               href="/browse"
@@ -405,18 +408,18 @@ export default function DocsPage() {
                     details: [
                       "The agent never writes content from scratch — it improves your existing draft.",
                       "Suggestions are synthesized from aggregated patterns, never copied from a single portfolio.",
-                      "Every agent edit is marked in your edit history so you can see what changed and why.",
+                      "Use your own editor and track any changes you decide to make. FolioMuse does not currently provide an edit history.",
                     ],
                   },
                   {
                     step: "04",
                     id: "assemble",
-                    title: "Assemble & ship",
-                    desc: "Go from draft to polished portfolio in minutes. The agent assembles sections, you refine the details, and ship. Every change is tracked, every suggestion is rejectable.",
+                    title: "Create your own portfolio",
+                    desc: "Use your own preferred editor and build an original portfolio. FolioMuse provides references and discovery tools, not an automated portfolio builder.",
                     details: [
-                      "Before publishing, an originality check compares your portfolio against gallery items.",
-                      "You can always see why a suggestion was made and reject it without side effects.",
-                      "Published portfolios are monitored for similarity (R8) to maintain gallery integrity.",
+                      "Before publishing, compare your work with references and ensure it is original.",
+                      "Choose which ideas to apply to your own work.",
+                      "Similarity monitoring is a product policy goal, not an active published-portfolio monitoring service.",
                     ],
                   },
                 ].map((item) => (
@@ -709,7 +712,7 @@ export default function DocsPage() {
                     <strong className="text-foreground">Content refinement:</strong> it helps you refine your own draft — reordering, tightening, sharpening — never writing from scratch.
                   </li>
                   <li className="list-decimal text-sm text-muted-foreground">
-                    <strong className="text-foreground">Edit tracking:</strong> every change the agent makes is marked in your edit history, distinguishable from your own edits.
+                    <strong className="text-foreground">Human control:</strong> the read-only MCP tools return references and metadata. You edit and publish in your own tools.
                   </li>
                 </ol>
               </div>
@@ -766,7 +769,7 @@ export default function DocsPage() {
                     { rule: "R2", title: "Synthesis, not sourcing", desc: "Suggestions derive from patterns aggregated across N ≥ 3 items, never a single source verbatim." },
                     { rule: "R3", title: "Attribution travels", desc: "Attribution is always retrievable and displayed alongside any referenced content." },
                     { rule: "R5", title: "User content only", desc: "The agent only writes content you authored or synthesized guidance — never gallery copy." },
-                    { rule: "R6", title: "AI disclosure", desc: "AI-authored content is marked in your edit history, distinguishable from manually-typed content." },
+                    { rule: "R6", title: "AI disclosure", desc: "AI disclosure is a policy requirement for future editing features. No editing history is currently available." },
                     { rule: "R7", title: "Inspect & reject", desc: "You can see why a suggestion was made and reject it without side effects." },
                   ].map((item) => (
                     <div key={item.rule} className="flex gap-4 rounded-lg border border-border bg-card p-4">
@@ -788,11 +791,10 @@ export default function DocsPage() {
                 </P>
                 <div className="flex flex-col gap-2">
                   {[
-                    { name: "list_gallery_items", desc: "Browse accepted gallery items with filtering and pagination." },
-                    { name: "get_item_summary", desc: "Get metadata and attribution for a specific gallery item." },
-                    { name: "get_section_patterns", desc: "Get aggregated section patterns across multiple items." },
-                    { name: "analyze_portfolio_section", desc: "Analyze a user's portfolio section against patterns." },
-                    { name: "suggest_improvements", desc: "Get improvement suggestions for a specific section." },
+                    { name: "search_portfolios", desc: "Search eligible attributed portfolio references by query, role or tag." },
+                    { name: "get_portfolio_reference", desc: "Get an eligible portfolio’s public metadata and attribution by ID." },
+                    { name: "list_section_patterns", desc: "List eligible aggregated design patterns subject to the evidence floor." },
+                    { name: "recommend_portfolios_for_resume", desc: "Match public portfolio metadata to a role or skills summary. Omit private details." },
                   ].map((tool) => (
                     <div key={tool.name} className="flex items-center gap-3 rounded-lg border border-border bg-card p-3">
                       <code className="font-mono text-xs text-primary">{tool.name}</code>

@@ -81,7 +81,7 @@ export function HeroSection() {
         className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-card/50 px-4 py-1.5 font-mono text-xs tracking-wide text-muted-foreground backdrop-blur-sm"
       >
         <span className="size-1.5 rounded-full bg-primary" aria-hidden />
-        2,000+ real portfolios, AI-rated and curated
+        Real portfolio references with recorded editorial curation
       </motion.p>
 
       {/* Animated headline */}

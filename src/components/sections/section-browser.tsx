@@ -41,9 +41,6 @@ export function SectionBrowser() {
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
-    setError(null);
-
     fetch(`/api/sections?sectionType=${encodeURIComponent(activeType)}`)
       .then((res) => {
         if (!res.ok) throw new Error("Failed to load sections");
@@ -73,7 +70,7 @@ export function SectionBrowser() {
           <button
             key={type}
             type="button"
-            onClick={() => setActiveType(type)}
+            onClick={() => { if (type !== activeType) { setLoading(true); setError(null); setSelectedId(null); setActiveType(type); } }}
             className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-all ${
               activeType === type
                 ? "border-primary bg-primary text-primary-foreground shadow-sm"

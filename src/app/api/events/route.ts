@@ -16,6 +16,7 @@
 // Testability: the handler is built by createEventsPost(ingestor) so unit
 // tests can inject an in-memory repository (see __tests__/route.test.ts).
 
+import { readBoundedJSON, BodyLimitError } from "@/lib/chat-guard";
 import { FlywheelEventIngestor } from "@/domain/flywheel/flywheel-event-ingestor";
 import type { NewFlywheelEventInput } from "@/domain/flywheel/types";
 import type { FlywheelClock, FlywheelTelemetry } from "@/domain/flywheel/ports";
@@ -33,8 +34,9 @@ export function createEventsPost(ingestor: FlywheelEventIngestor) {
   return async function POST(request: Request): Promise<Response> {
     let body: unknown;
     try {
-      body = await request.json();
-    } catch {
+      body = await readBoundedJSON(request,8192);
+    } catch (error) {
+      if(error instanceof BodyLimitError)return Response.json({error:"body_too_large"},{status:413});
       return Response.json({ error: "invalid_json" }, { status: 400 });
     }
 
@@ -55,10 +57,16 @@ export function createEventsPost(ingestor: FlywheelEventIngestor) {
 
 // Module-level singleton: the ingestor and its Prisma repository are
 // stateless apart from the shared client, so constructing once is safe.
-export const POST = createEventsPost(
+const ingestPost = createEventsPost(
   new FlywheelEventIngestor(
     new FlywheelEventRepositoryPrisma(),
     systemClock,
     inertTelemetry,
   ),
 );
+
+/** Public ranking telemetry remains off until privacy and abuse/provenance review. */
+export async function POST(request:Request):Promise<Response>{
+ if(process.env.NODE_ENV==="production")return Response.json({error:"telemetry_deferred"},{status:503,headers:{"Cache-Control":"no-store"}});
+ return ingestPost(request);
+}

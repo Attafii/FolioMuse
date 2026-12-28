@@ -4,6 +4,8 @@ import { AnalyticsDashboard } from "@/components/analytics/analytics-dashboard";
 import { SectionHeader } from "@/components/section-header";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/analytics" },
+  robots: { index: false, follow: true },
   title: "Analytics — FolioMuse",
   description: "Portfolio analytics and insights.",
 };

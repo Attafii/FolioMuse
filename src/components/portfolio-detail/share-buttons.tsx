@@ -34,19 +34,20 @@ function LinkedinIcon({ className }: { className?: string }) {
 }
 
 export function ShareButtons({ title, url }: ShareButtonsProps) {
-  const [copied, setCopied] = useState(false);
+  const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "unavailable">("idle");
 
-  function handleCopy() {
-    navigator.clipboard.writeText(url);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  async function handleCopy() {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopyStatus("copied");
+    } catch { setCopyStatus("unavailable"); }
   }
 
   const encodedUrl = encodeURIComponent(url);
   const encodedTitle = encodeURIComponent(`Check out this portfolio: ${title}`);
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex max-w-full flex-wrap items-center gap-2">
       <span className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
         Share
       </span>
@@ -55,7 +56,7 @@ export function ShareButtons({ title, url }: ShareButtonsProps) {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Share on Twitter"
-        className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <TwitterIcon className="h-3.5 w-3.5" />
       </a>
@@ -64,22 +65,24 @@ export function ShareButtons({ title, url }: ShareButtonsProps) {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Share on LinkedIn"
-        className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <LinkedinIcon className="h-3.5 w-3.5" />
       </a>
       <button
         type="button"
         onClick={handleCopy}
-        aria-label={copied ? "Link copied" : "Copy link"}
-        className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        aria-label={copyStatus === "copied" ? "Link copied" : "Copy link"}
+        className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        {copied ? (
+        {copyStatus === "copied" ? (
           <Check className="h-3.5 w-3.5 text-green-500" />
         ) : (
           <LinkIcon className="h-3.5 w-3.5" />
         )}
       </button>
+      <span role="status" className="text-xs text-muted-foreground">{copyStatus === "copied" ? "Link copied" : copyStatus === "unavailable" ? "Clipboard unavailable. Select the link below." : ""}</span>
+      {copyStatus === "unavailable" && <input aria-label="Portfolio share link" readOnly value={url} onFocus={e=>e.currentTarget.select()} className="w-full min-w-0 rounded-md border border-border bg-background p-2 text-xs" />}
     </div>
   );
 }

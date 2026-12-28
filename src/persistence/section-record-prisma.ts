@@ -4,12 +4,14 @@
 // content or private data - the service builds strict safe projections.
 
 import { prisma } from "@/lib/prisma";
+import { buildPublicGalleryWhere } from "@/lib/gallery-query";
 import type { SectionRowProvider } from "@/domain/sections/section-service";
 import type { SectionRecordRow } from "@/domain/curation/section-schemas";
 
 export class SectionRecordPrismaProvider implements SectionRowProvider {
   async listRows(): Promise<SectionRecordRow[]> {
     const dbRows = await prisma.sectionRecord.findMany({
+      where: { item: { is: buildPublicGalleryWhere() } },
       include: {
         item: {
           include: { attribution: true, consent: true },
@@ -21,8 +23,8 @@ export class SectionRecordPrismaProvider implements SectionRowProvider {
   }
 
   async findRowById(id: string): Promise<SectionRecordRow | null> {
-    const dbRow = await prisma.sectionRecord.findUnique({
-      where: { id },
+    const dbRow = await prisma.sectionRecord.findFirst({
+      where: { id, item: { is: buildPublicGalleryWhere() } },
       include: {
         item: {
           include: { attribution: true, consent: true },

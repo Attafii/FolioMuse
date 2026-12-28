@@ -76,11 +76,11 @@ describe("GalleryCard hover overlay", () => {
 
     expect(html).toContain(CARD_TEST_IDS.detail);
     expect(html).toContain("/gallery/item-1");
-    expect(html).toContain("Click for more details");
-    expect(html).toContain("Live Portfolio");
+    expect(html).toContain("Details");
+    expect(html).toContain("Visit");
   });
 
-  it("renders quality stars in the overlay", () => {
+  it("renders always visible quality stars", () => {
     const html = renderToStaticMarkup(<GalleryCard item={CARD_FIXTURES.mediaPresent} />);
     expect(html).toContain(CARD_TEST_IDS.quality);
     expect(html).toContain("L3");
@@ -99,7 +99,7 @@ describe("GalleryCard bookmark control (T8)", () => {
   it("keeps the bookmark button outside the source anchor (no nesting)", () => {
     const html = renderToStaticMarkup(<GalleryCard item={CARD_FIXTURES.mediaPresent} />);
 
-    const anchorBlocks = html.match(/<a[\s\S]*?<\/a>/g) ?? [];
+    const anchorBlocks = html.match(/<a\b[\s\S]*?<\/a>/g) ?? [];
     for (const block of anchorBlocks) {
       expect(block.includes("card-bookmark"), `bookmark nested in anchor: ${block.slice(0, 120)}`).toBe(false);
       expect(block.includes("<button"), `anchor contains a button: ${block.slice(0, 120)}`).toBe(false);
@@ -123,11 +123,11 @@ describe("GalleryCard detail navigation (T12)", () => {
 
   it("keeps the internal detail link outside the external source anchor", () => {
     const html = renderToStaticMarkup(<GalleryCard item={CARD_FIXTURES.mediaPresent} />);
-    const anchorBlocks = html.match(/<a[\s\S]*?<\/a>/g) ?? [];
+    const anchorBlocks = html.match(/<a\b[\s\S]*?<\/a>/g) ?? [];
     expect(anchorBlocks.length).toBeGreaterThanOrEqual(2);
     for (const block of anchorBlocks) {
       // No anchor contains another anchor (no nesting).
-      expect(block.match(/<a[\s\S]*<a/)).toBeNull();
+      expect(block.match(/<a\b[\s\S]*<a\b/)).toBeNull();
     }
   });
 });
@@ -137,7 +137,7 @@ describe("GalleryCard interaction structure (T4/Metis: no nested controls)", () 
     const html = renderToStaticMarkup(<GalleryCard item={CARD_FIXTURES.mediaPresent} />);
 
     // Find each <a ...>...</a> block and assert no <button> inside it.
-    const anchorBlocks = html.match(/<a[\s\S]*?<\/a>/g) ?? [];
+    const anchorBlocks = html.match(/<a\b[\s\S]*?<\/a>/g) ?? [];
     expect(anchorBlocks.length).toBeGreaterThan(0);
     for (const block of anchorBlocks) {
       expect(block.includes("<button"), `anchor contains a button: ${block.slice(0, 120)}`).toBe(false);

@@ -47,7 +47,7 @@ export function CardBookmark({ itemId }: { itemId: string }) {
       aria-label={bookmarked ? CARD_COPY.bookmarkRemove : CARD_COPY.bookmarkAdd}
       onClick={handleToggle}
       className={cn(
-        "inline-flex h-9 items-center justify-center gap-1.5 rounded-md border px-2.5 font-mono text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md border px-2.5 font-mono text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         bookmarked
           ? "border-[var(--like-border)] bg-[var(--like-bg)] text-[var(--like-fg)]"
           : "border-border bg-card text-muted-foreground hover:border-ring/60 hover:text-foreground",
@@ -57,7 +57,7 @@ export function CardBookmark({ itemId }: { itemId: string }) {
         aria-hidden="true"
         className={cn("h-3.5 w-3.5", bookmarked && "fill-current")}
       />
-      <span>{bookmarked ? "Liked" : "Like"}</span>
+      <span>{bookmarked ? "Saved" : "Save"}</span>
     </button>
   );
 }

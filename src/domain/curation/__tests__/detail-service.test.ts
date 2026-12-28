@@ -225,6 +225,10 @@ describe("CurationServiceImpl.getAcceptedDetail", () => {
       { status: "ARCHIVED" },
       { status: "SUSPENDED" },
       { complianceStatus: "FLAG" },
+      { complianceStatus: "FAIL" },
+      { qualityLevel: "L0" },
+      { qualityLevel: "L1" },
+      { duplicateOfId: "another-item" },
       { consentRevokedAt: "2026-05-01T00:00:00.000Z" },
     ];
     for (const overrides of cases) {
@@ -251,6 +255,15 @@ describe("CurationServiceImpl.getAcceptedDetail", () => {
       },
     });
     expect(await removed.getAcceptedDetail("item-123")).toBeNull();
+
+    const requested = makeHarness(baseDetail("item-123"), {
+      removal: {
+        id: "removal-pending", itemId: "item-123", status: "REQUESTED",
+        requestedBy: "unverified-requester", reason: "pending review",
+        requestedAt: TS, effectiveAt: null, completedAt: null, createdAt: TS,
+      },
+    });
+    expect(await requested.getAcceptedDetail("item-123")).not.toBeNull();
   });
 
   it("applies superseding attribution for display without mutating history", async () => {

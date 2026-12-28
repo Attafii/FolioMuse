@@ -8,34 +8,34 @@ import { SectionHeader } from "@/components/section-header";
 /**
  * Why portfolios matter — social proof / stats section.
  *
- * Shows compelling stats about why portfolios matter for career growth.
- * Uses animated counters and clean card layout.
+ * Offers practical prompts for reviewing your own work.
+ * Uses a clean card layout.
  */
 
 const stats = [
   {
     icon: Briefcase,
-    value: "76%",
-    label: "of hiring managers",
-    description: "say a portfolio is more important than a resume when evaluating candidates.",
+    value: "Show",
+    label: "your work",
+    description: "Explain your contribution with projects, decisions and concrete examples.",
   },
   {
     icon: TrendingUp,
-    value: "3x",
-    label: "more interviews",
-    description: "candidates with strong portfolios receive compared to those without.",
+    value: "Explain",
+    label: "your decisions",
+    description: "Describe the problem, constraints and approach behind each project.",
   },
   {
     icon: Clock,
-    value: "6 sec",
-    label: "average attention",
-    description: "is what you have to make an impression. Structure and clarity matter.",
+    value: "Clarify",
+    label: "your story",
+    description: "Use focused introductions and purposeful hierarchy so readers can find what matters.",
   },
   {
     icon: BarChart3,
-    value: "89%",
-    label: "of designers",
-    description: "say studying real examples helped them improve their own portfolio.",
+    value: "Learn",
+    label: "from references",
+    description: "Compare approaches across real examples, then create your own original work.",
   },
 ];
 
@@ -70,9 +70,9 @@ export function WhyPortfoliosMatter() {
     >
       <SectionHeader
         id="why-portfolios-heading"
-        eyebrow="The data"
+        eyebrow="Portfolio fundamentals"
         title="Why portfolios matter"
-        description="In today's competitive market, a strong portfolio is your most powerful career tool."
+        description="Four practical ways to make your work and thinking easier to understand."
       />
 
       <motion.div

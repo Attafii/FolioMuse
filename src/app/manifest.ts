@@ -12,7 +12,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "FolioMuse - Portfolio Inspiration Gallery",
     short_name: "FolioMuse",
     description:
-      "Build a portfolio that is genuinely your own - informed by real examples, sharpened by AI feedback, assembled with an AI agent.",
+      "Discover attributed portfolio references, curated design patterns and resources for creating your own original portfolio.",
     start_url: "/",
     display: "standalone",
     background_color: "#0f0f14",

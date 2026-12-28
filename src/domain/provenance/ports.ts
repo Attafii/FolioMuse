@@ -55,7 +55,7 @@ export interface ProvenanceRepository {
   // Removals (durable — policy §8.2, §9)
   requestRemoval(input: RequestRemovalInput): Promise<RemovalRecord>;
   findRemovalById(id: string): Promise<RemovalRecord | null>;
-  findActiveRemovalByItemId(itemId: string): Promise<RemovalRecord | null>;
+  findActiveRemovalByItemId(itemId: string): Promise<Pick<RemovalRecord, "id" | "status"> | null>;
   markRemovalEffective(removalId: string): Promise<RemovalRecord>;
   markRemovalCompleted(removalId: string): Promise<RemovalRecord>;
 

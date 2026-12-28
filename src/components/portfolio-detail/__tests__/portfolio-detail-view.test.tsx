@@ -79,6 +79,12 @@ describe("PortfolioDetailView", () => {
     expect(html).toContain('data-testid="desktop-capture"');
     expect(html).toContain("desktop capture");
     expect(html).toContain('referrerPolicy="no-referrer"');
+    expect(html).toContain("Screenshot reference");
+    expect(html).toContain("Saved desktop screenshot from jane-doe.com");
+    expect(html).not.toContain("Live preview");
+    expect(html).toContain("Visit original website");
+    expect(html).toContain(encodeURIComponent("https://foliomuse.attafii.dev/gallery/item-123"));
+    expect(html).not.toContain(encodeURIComponent("https://foliomuse.com/gallery/item-123"));
   });
 
   it("omits the mobile companion figure when no mobile capture exists", () => {

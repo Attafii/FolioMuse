@@ -32,8 +32,14 @@ export async function loadPortfolioDetail(id: string): Promise<PortfolioDetail |
   const detail = await curationService.getAcceptedDetail(id);
   if (!detail) return null;
 
-  // Deterministic similar examples (ADR-0007 D4): accepted/non-FLAG overlap.
-  const accepted = await curationService.listAccepted();
-  const similar = selectSimilarExamples(detail, accepted, { max: 4 });
+  // Bound the candidate reads instead of fetching every accepted portfolio on each detail.
+  const common = { q:"", sort:"quality" as const, page:1, pageSize:40 };
+  const candidates = await Promise.allSettled([
+    curationService.listAcceptedFiltered({ ...common,role:[detail.creatorRole] }),
+    ...(detail.styleTags.length?[curationService.listAcceptedFiltered({...common,style:detail.styleTags.slice(0,10)})]:[]),
+    ...(detail.stackTags.length?[curationService.listAcceptedFiltered({...common,stack:detail.stackTags.slice(0,10)})]:[]),
+  ]);
+  const unique = new Map(candidates.flatMap(result=>result.status==="fulfilled"?result.value.items:[]).map(item=>[item.id,item]));
+  const similar = selectSimilarExamples(detail,[...unique.values()],{max:4});
   return { ...detail, similarExamples: similar };
 }

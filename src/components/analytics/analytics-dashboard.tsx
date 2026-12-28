@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { motion } from "framer-motion";
 import { Eye, Heart, TrendingUp, Users } from "lucide-react";
 
@@ -17,30 +17,26 @@ interface AnalyticsData {
   recentActivity: { type: string; portfolio: string; timestamp: number }[];
 }
 
-function getAnalytics(): AnalyticsData {
-  if (typeof window === "undefined") {
-    return { totalViews: 0, totalSaves: 0, topPortfolios: [], recentActivity: [] };
-  }
-
-  try {
-    const data = localStorage.getItem("foliomuse-analytics");
-    return data ? JSON.parse(data) : { totalViews: 0, totalSaves: 0, topPortfolios: [], recentActivity: [] };
-  } catch {
-    return { totalViews: 0, totalSaves: 0, topPortfolios: [], recentActivity: [] };
-  }
+const EMPTY_ANALYTICS: AnalyticsData = { totalViews: 0, totalSaves: 0, topPortfolios: [], recentActivity: [] };
+function subscribe(callback: () => void) {
+  window.addEventListener("storage", callback);
+  return () => window.removeEventListener("storage", callback);
 }
-
+function readAnalytics(): string | null {
+  try { return localStorage.getItem("foliomuse-analytics"); }
+  catch { return null; }
+}
+function parseAnalytics(raw: string | null): AnalyticsData {
+  try {
+    const value = raw ? JSON.parse(raw) : null;
+    if (!value || !Number.isFinite(value.totalViews) || !Number.isFinite(value.totalSaves)
+      || !Array.isArray(value.topPortfolios) || !Array.isArray(value.recentActivity)) return EMPTY_ANALYTICS;
+    return value;
+  } catch { return EMPTY_ANALYTICS; }
+}
 export function AnalyticsDashboard() {
-  const [analytics, setAnalytics] = useState<AnalyticsData>({
-    totalViews: 0,
-    totalSaves: 0,
-    topPortfolios: [],
-    recentActivity: [],
-  });
-
-  useEffect(() => {
-    setAnalytics(getAnalytics());
-  }, []);
+  const raw = useSyncExternalStore(subscribe, readAnalytics, () => null);
+  const analytics = parseAnalytics(raw);
 
   const stats = [
     {
@@ -65,8 +61,8 @@ export function AnalyticsDashboard() {
       bgColor: "bg-green-500/10",
     },
     {
-      label: "Active Users",
-      value: "1",
+      label: "Metrics scope",
+      value: "This browser",
       icon: Users,
       color: "text-purple-500",
       bgColor: "bg-purple-500/10",

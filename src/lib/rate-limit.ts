@@ -7,6 +7,7 @@ interface RateLimitEntry {
 }
 
 const store = new Map<string, RateLimitEntry>();
+const MAX_BUCKETS = 10_000;
 
 // Cleanup old entries every 5 minutes
 setInterval(() => {
@@ -43,6 +44,7 @@ export function checkRateLimit(key: string, config: RateLimitConfig): RateLimitR
   const entry = store.get(key);
 
   if (!entry || entry.resetAt < now) {
+    if (!entry && store.size >= MAX_BUCKETS) return { success: false, remaining: 0, resetAt: now + config.windowMs };
     // New window
     const resetAt = now + config.windowMs;
     store.set(key, { count: 1, resetAt });

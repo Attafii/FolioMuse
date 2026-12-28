@@ -63,6 +63,7 @@ function getSubjectKey(): Promise<string> {
 // ─── Fire-and-forget POST ─────────────────────────────────────────────────
 
 function postEvent(body: Record<string, unknown>): void {
+  if(process.env.NODE_ENV==="production")return;
   void (async () => {
     try {
       await fetch("/api/events", {

@@ -34,9 +34,12 @@
 // ────────────────────────────────────────────────────────────────────────────────
 
 import { prisma } from "@/lib/prisma";
+import { FOUNDER_NAME, FOUNDER_SOURCE_URLS, isFounderPortfolio, utcRotationIndex } from "@/lib/featured-rotation";
+import dailyExclusions from "@/lib/daily-review-exclusions.json";
 import {
   buildGalleryOrderBy,
   buildGalleryWhere,
+  buildPublicGalleryWhere,
   type GalleryQuery,
 } from "@/lib/gallery-query";
 import type {
@@ -249,8 +252,8 @@ export class GalleryRepositoryPrisma implements GalleryRepository {
   }
 
   async findDetailById(id: string): Promise<GalleryDetailRecord | null> {
-    const dbItem = await prisma.galleryItem.findUnique({
-      where: { id },
+    const dbItem = await prisma.galleryItem.findFirst({
+      where: { id, ...buildPublicGalleryWhere() },
       include: GALLERY_ITEM_INCLUDE,
     });
     if (!dbItem) return null;
@@ -361,10 +364,7 @@ export class GalleryRepositoryPrisma implements GalleryRepository {
    */
   async listAccepted(): Promise<GalleryItemSummary[]> {
     const dbItems = await prisma.galleryItem.findMany({
-      where: {
-        status: "ACCEPTED",
-        complianceStatus: { not: "FLAG" },
-      },
+      where: buildPublicGalleryWhere(),
       orderBy: [
         { qualityLevel: { sort: "desc", nulls: "last" } },
         { reviewedAt: { sort: "desc", nulls: "last" } },
@@ -413,7 +413,7 @@ export class GalleryRepositoryPrisma implements GalleryRepository {
     qualities: { value: string; count: number }[];
     consents: { value: string; count: number }[];
   }> {
-    const publicWhere = { status: "ACCEPTED", complianceStatus: { not: "FLAG" } } as const;
+    const publicWhere = buildPublicGalleryWhere();
     const [roleGroups, slim, total] = await Promise.all([
       prisma.galleryItem.groupBy({
         by: ["creatorRole"],
@@ -482,4 +482,44 @@ export class AuditRepositoryPrisma implements AuditRepository {
 
     return dbEntries.map(mapDbAuditEntry);
   }
+}
+
+/** Minimal public index projection. No creator, consent details or media payload. */
+export async function listPublicSitemapEntries() {
+  return prisma.galleryItem.findMany({
+    where: buildPublicGalleryWhere(),
+    select: { id: true, updatedAt: true },
+    orderBy: { id: "asc" },
+    take: 49_990, // sitemap protocol limit; split into sitemap indexes before growth reaches this cap.
+  });
+}
+
+/** Founder promotion is separate editorial placement, never a ranking input. */
+export async function loadFeaturedGalleryEntries(now = new Date()) {
+  const ownerWhere = {
+    attribution: { is: {
+      creatorName: { equals: FOUNDER_NAME, mode: "insensitive" as const },
+      sourceUrl: { in: [...FOUNDER_SOURCE_URLS] },
+    } },
+  };
+  const publicWhere = buildPublicGalleryWhere(now);
+  const founderRecord = await prisma.galleryItem.findFirst({
+    where: { ...publicWhere, ...ownerWhere },
+    orderBy: { id: "asc" },
+    include: GALLERY_ITEM_INCLUDE,
+  });
+  const founder = founderRecord ? mapDbToSummary(founderRecord) : null;
+  const dailyWhere = {
+    AND: [publicWhere, { NOT: [ownerWhere, { id: { in: dailyExclusions.map((entry) => entry.id) } }] }],
+  };
+  const count = await prisma.galleryItem.count({ where: dailyWhere });
+  const index = utcRotationIndex(now, count);
+  const dailyRecord = index === null ? null : await prisma.galleryItem.findFirst({
+    where: dailyWhere, orderBy: { id: "asc" }, skip: index, include: GALLERY_ITEM_INCLUDE,
+  });
+  return {
+    founder: founder && isFounderPortfolio(founder) ? founder : null,
+    daily: dailyRecord ? mapDbToSummary(dailyRecord) : null,
+    utcDate: now.toISOString().slice(0, 10),
+  };
 }

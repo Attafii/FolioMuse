@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 
 import { GalleryCard } from "@/components/gallery-card";
 import { SectionHeader } from "@/components/section-header";
-import { useGalleryQuery } from "@/hooks/use-gallery-query";
+import { useGalleryQuery, type GalleryPageData } from "@/hooks/use-gallery-query";
 import { sectionVisibilityKey, useTelemetry } from "@/hooks/use-telemetry";
 
 /**
@@ -14,8 +14,6 @@ import { sectionVisibilityKey, useTelemetry } from "@/hooks/use-telemetry";
  * request; the era of shipping the whole gallery to the browser is over).
  * Renders up to 6 accepted items, ordered by the API (qualityLevel DESC,
  * reviewedAt DESC).
- *
- * Ahmed Attafi's portfolio is pinned first as the creator's own portfolio.
  *
  * States: loading (skeleton cards, real loading) → error (retry) → data
  * (cards or honest empty state).
@@ -28,12 +26,9 @@ import { sectionVisibilityKey, useTelemetry } from "@/hooks/use-telemetry";
 const TOP_N = 6;
 const TELEMETRY_SOURCE = "new_notable";
 
-/** Ahmed Attafi's portfolio ID — pinned first on the landing page. */
-const AHMED_ATTAFI_ID = "cmt8us4xv00dgigktqsz3viqh";
-
 function SkeletonGrid() {
   return (
-    <div className="grid grid-cols-1 gap-8 lg:grid-cols-2" aria-hidden>
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-hidden>
       {Array.from({ length: 6 }).map((_, i) => (
         <div key={i} className="overflow-hidden rounded-3xl border border-border bg-card shadow-lg">
           {/* Media box reserves the stable 16:10 ratio (no layout shift). */}
@@ -48,21 +43,16 @@ function SkeletonGrid() {
   );
 }
 
-export function NewNotable() {
+export function NewNotable({ initialPage }: { initialPage?: GalleryPageData } = {}) {
   // Server-side top page: quality-ranked, 6 items — ~30 KB, not the corpus.
   const { items, loading, error, refetch } = useGalleryQuery({
     sort: "quality",
     pageSize: 6,
-  });
+  }, initialPage);
   const { impression } = useTelemetry();
   const reported = useRef(false);
 
-  // Pin Ahmed Attafi's portfolio first, then fill with top-ranked items.
-  const ahmedCard = items.find((item) => item.id === AHMED_ATTAFI_ID);
-  const otherCards = items.filter((item) => item.id !== AHMED_ATTAFI_ID);
-  const cards = ahmedCard
-    ? [ahmedCard, ...otherCards].slice(0, TOP_N)
-    : items.slice(0, TOP_N);
+  const cards = items.slice(0, TOP_N);
 
   useEffect(() => {
     if (reported.current) return;
@@ -81,12 +71,12 @@ export function NewNotable() {
     <section
       aria-labelledby="new-notable-heading"
       data-testid="new-notable"
-      className="flex flex-col gap-8"
+      className="flex flex-col gap-5"
     >
       <SectionHeader
         id="new-notable-heading"
         title="Handpicked for you"
-        description="Top-rated portfolios reviewed by our AI curation engine."
+        description="Explore the highest current editorial curation levels, without sponsored or founder ranking boosts."
       />
 
       {loading ? <SkeletonGrid /> : null}
@@ -118,7 +108,7 @@ export function NewNotable() {
       ) : null}
 
       {!loading && !error && cards.length > 0 ? (
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {cards.map((item) => (
             <GalleryCard key={item.id} item={item} />
           ))}

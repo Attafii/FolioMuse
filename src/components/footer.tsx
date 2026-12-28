@@ -27,6 +27,7 @@ const footerLinks = {
     { label: "How it works", href: "/docs#how-it-works" },
     { label: "MCP agent", href: "/docs#mcp-agent" },
     { label: "Originality rules", href: "/docs#originality" },
+    { label: "Privacy and creator rights", href: "/privacy" },
     { label: "API reference", href: "/docs#api" },
   ],
 };
@@ -48,8 +49,8 @@ export function Footer() {
                 FolioMuse
               </p>
               <p className="max-w-[40ch] text-sm leading-relaxed text-muted-foreground">
-                The portfolio inspiration gallery trusted by 2,000+ creators.
-                Real examples, AI-rated, ready to spark your next project.
+                Explore real portfolio references with recorded editorial curation.
+                Discover examples to inspire your next project.
               </p>
             </div>
             <Link

@@ -13,13 +13,8 @@ import { DetailOpenTelemetry } from "@/components/portfolio-detail/detail-open-t
 import { CardBookmark } from "@/components/card-bookmark";
 import { ShareButtons } from "@/components/portfolio-detail/share-buttons";
 
-const QUALITY_LABELS: Record<string, string> = {
-  L0: "L0 Â· Unusable",
-  L1: "L1 Â· Minimal",
-  L2: "L2 Â· Adequate",
-  L3: "L3 Â· Strong",
-  L4: "L4 Â· Exemplary",
-};
+import { curationLabel, curationRating } from "@/lib/curation-rating";
+import { SITE_URL } from "@/lib/public-site";
 
 function hostnameOf(url: string): string {
   try {
@@ -52,7 +47,7 @@ export function PortfolioDetailView({ detail }: { detail: PortfolioDetail }) {
         </p>
         <h1
           data-testid="detail-title"
-          className="max-w-[24ch] font-display text-3xl font-semibold tracking-tight text-card-foreground sm:text-4xl"
+          className="max-w-[24ch] break-words font-display text-3xl font-semibold tracking-tight text-card-foreground sm:text-4xl"
         >
           {detail.title}
         </h1>
@@ -64,15 +59,15 @@ export function PortfolioDetailView({ detail }: { detail: PortfolioDetail }) {
           </p>
           {/* Like (local, SSR-safe store) — same control as gallery cards. */}
           <CardBookmark itemId={detail.id} />
-          <ShareButtons title={detail.title} url={`https://foliomuse.com/gallery/${detail.id}`} />
+          <ShareButtons title={detail.title} url={`${SITE_URL}/gallery/${encodeURIComponent(detail.id)}`} />
         </div>
       </header>
 
-      {/* â”€â”€ Live preview (media-led hero, real screenshot â€” no fake chrome) â”€â”€ */}
+      {/* â”€â”€ Screenshot reference (media-led hero, real screenshot â€” no fake chrome) â”€â”€ */}
       <section aria-labelledby="preview-heading" className="flex flex-col gap-4">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h2 id="preview-heading" className="font-display text-xl font-semibold tracking-tight">
-            Live preview
+            Screenshot reference
           </h2>
           {detail.captureFreshness.label ? (
             <p
@@ -83,7 +78,8 @@ export function PortfolioDetailView({ detail }: { detail: PortfolioDetail }) {
             </p>
           ) : null}
         </div>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_180px]">
+        <a href={detail.attribution.sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 w-fit max-w-full items-center gap-2 rounded-lg border border-border px-3 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Visit original website <span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span></a>
+        <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_180px]">
           {/* Desktop capture â€” primary surface; links out for attribution (R3). */}
           <a
             href={detail.attribution.sourceUrl}
@@ -119,15 +115,14 @@ export function PortfolioDetailView({ detail }: { detail: PortfolioDetail }) {
               href={detail.attribution.sourceUrl}
               target="_blank"
               rel="noopener noreferrer"
-              aria-hidden="true"
-              tabIndex={-1}
+              aria-label={`Visit ${detail.title} (mobile screenshot, opens in new tab)`}
               className="hidden overflow-hidden rounded-xl border border-border bg-muted/40 shadow-sm md:block"
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- documented tradeoff (ADR-0006/0007) */}
               <img
                 data-testid="mobile-capture"
                 src={detail.mobileMediaUrl}
-                alt=""
+                alt={`${detail.title} by ${detail.attribution.creatorName} - mobile capture`}
                 width={480}
                 height={750}
                 loading="lazy"
@@ -138,9 +133,9 @@ export function PortfolioDetailView({ detail }: { detail: PortfolioDetail }) {
             </a>
           ) : null}
         </div>
-        <figcaption className="font-mono text-xs text-muted-foreground">
-          Desktop capture Â· {host}
-        </figcaption>
+        <p className="font-mono text-xs text-muted-foreground break-words">
+          {heroUrl ? `Saved desktop screenshot from ${host}. The website may have changed since capture.` : `No desktop screenshot is available for ${host}.`}
+        </p>
       </section>
 
       {/* â”€â”€ Metadata rail â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
@@ -172,7 +167,7 @@ export function PortfolioDetailView({ detail }: { detail: PortfolioDetail }) {
             <div className="flex items-center gap-2">
               <dt className="sr-only">Quality</dt>
               <Badge variant="info" data-testid="quality-badge">
-                {QUALITY_LABELS[detail.qualityLevel] ?? detail.qualityLevel}
+                {curationLabel(detail.qualityLevel)} - {curationRating(detail.qualityLevel).score}/5 curation
               </Badge>
             </div>
           </dl>

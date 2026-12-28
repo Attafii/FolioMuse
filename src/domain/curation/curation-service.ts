@@ -633,10 +633,12 @@ export class CurationServiceImpl implements CurationService {
 
     // Eligibility guards (ADR-0007 D2).
     if (record.status !== "ACCEPTED") return null;
-    if (record.complianceStatus === "FLAG") return null;
+    if (record.complianceStatus !== "PASS") return null;
+    if (!["L2", "L3", "L4"].includes(record.qualityLevel) || record.duplicateOfId !== null) return null;
     if (record.consentRevokedAt !== null) return null;
     const removal = await this.provenanceRepository.findActiveRemovalByItemId(itemId);
-    if (removal) return null;
+    // A pending, unverified intake request does not suppress public content.
+    if (removal && removal.status !== "REQUESTED") return null;
 
     // Provenance enrichment (never raw captures / private data).
     const sourceRecord = record.sourceRecordId

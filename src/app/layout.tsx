@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SITE_URL, SITE_TITLE, SITE_DESCRIPTION } from "@/lib/public-site";
 import { Geist, Geist_Mono } from "next/font/google";
 
 import { NavBar } from "@/components/ui/tubelight-navbar";
@@ -22,54 +23,19 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "FolioMuse — Portfolio Inspiration Gallery | 2,000+ Real Portfolios",
-  description:
-    "Browse 2,000+ real portfolios from designers, developers, and creators. AI-rated, curated, and ready to inspire your next project. Find portfolio examples by role, style, or tech stack.",
-  keywords: [
-    "portfolio inspiration",
-    "portfolio examples",
-    "designer portfolio",
-    "developer portfolio",
-    "web developer portfolio",
-    "UX portfolio",
-    "frontend portfolio",
-    "AI portfolio gallery",
-    "portfolio ideas",
-    "creative portfolio",
-    "best portfolios",
-    "portfolio design",
-    "FolioMuse",
-  ],
-  metadataBase: new URL("https://foliomuse.com"),
+  title: { default: SITE_TITLE, template: "%s | FolioMuse" },
+  description: SITE_DESCRIPTION,
+  metadataBase: new URL(SITE_URL),
   openGraph: {
-    title: "FolioMuse — Portfolio Inspiration Gallery | 2,000+ Real Portfolios",
-    description:
-      "Browse 2,000+ real portfolios from designers, developers, and creators. AI-rated, curated, and ready to inspire your next project.",
-    url: "https://foliomuse.com",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     siteName: "FolioMuse",
     locale: "en_US",
     type: "website",
+    images: [{ url: "/api/og", width: 1200, height: 630, alt: "FolioMuse portfolio inspiration gallery" }],
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "FolioMuse — Portfolio Inspiration Gallery | 2,000+ Real Portfolios",
-    description:
-      "Browse 2,000+ real portfolios from designers, developers, and creators. AI-rated, curated, and ready to inspire your next project.",
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
-  },
-  alternates: {
-    canonical: "https://foliomuse.com",
-  },
+  twitter: { card: "summary_large_image", title: SITE_TITLE, description: SITE_DESCRIPTION, images: ["/api/og"] },
+  robots: { index: true, follow: true, "max-image-preview": "large" },
 };
 
 /**
@@ -113,11 +79,11 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@type": "WebSite",
               name: "FolioMuse",
-              url: "https://foliomuse.com",
-              description: "Browse 2,000+ real portfolios from designers, developers, and creators. AI-rated, curated, and ready to inspire your next project.",
+              url: SITE_URL,
+              description: SITE_DESCRIPTION,
               potentialAction: {
                 "@type": "SearchAction",
-                target: "https://foliomuse.com/browse?q={search_term_string}",
+                target: SITE_URL + "/browse?q={search_term_string}",
                 "query-input": "required name=search_term_string",
               },
               sameAs: [
@@ -133,9 +99,9 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@type": "Organization",
               name: "FolioMuse",
-              url: "https://foliomuse.com",
-              logo: "https://foliomuse.com/icon.svg",
-              description: "Portfolio inspiration gallery with 2,000+ AI-rated portfolios from designers, developers, and creators.",
+              url: SITE_URL,
+              logo: SITE_URL + "/icon.svg",
+              description: SITE_DESCRIPTION,
             }),
           }}
         />

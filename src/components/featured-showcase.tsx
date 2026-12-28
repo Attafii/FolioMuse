@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { SectionHeader } from "@/components/section-header";
 import { useGalleryQuery } from "@/hooks/use-gallery-query";
 import { roleChipStyle } from "@/lib/design/roles";
+import { curationLabel, curationRating } from "@/lib/curation-rating";
 
 /**
  * Featured showcase — highlights top-quality portfolios.
@@ -107,7 +108,7 @@ export function FeaturedShowcase() {
                 <div className="absolute right-3 top-3">
                   <Badge variant="success" className="font-mono text-xs">
                     <Star className="mr-1 h-3 w-3" />
-                    {item.qualityLevel}
+                    {curationLabel(item.qualityLevel)} · {curationRating(item.qualityLevel).score}/5 curation
                   </Badge>
                 </div>
               </div>

@@ -8,9 +8,10 @@ export function SectionAnalyzer() {
   const [content, setContent] = useState("");
   const [feedback, setFeedback] = useState("");
   const [loading, setLoading] = useState(false);
+  const [allowProvider, setAllowProvider] = useState(false);
 
   async function handleAnalyze() {
-    if (!content.trim() || loading) return;
+    if (!content.trim() || content.length > 1000 || loading) return;
     setLoading(true);
     setFeedback("");
 
@@ -19,6 +20,7 @@ export function SectionAnalyzer() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          intent: "advice", allowProvider,
           messages: [
             {
               role: "user",
@@ -39,7 +41,7 @@ Provide concise, actionable feedback for each category.`,
       });
 
       const data = await res.json();
-      setFeedback(data.content || "No feedback received.");
+      setFeedback(typeof data.content === "string" ? data.content : "No feedback received.");
     } catch {
       setFeedback("Failed to analyze. Please try again.");
     } finally {
@@ -56,18 +58,21 @@ Provide concise, actionable feedback for each category.`,
         <div>
           <h3 className="font-display text-lg font-semibold">Section Analyzer</h3>
           <p className="text-sm text-muted-foreground">
-            Paste your section HTML/content to get AI feedback
+            Paste up to 1,000 characters of your own section for AI feedback
           </p>
         </div>
       </div>
 
       <textarea
         value={content}
+        maxLength={1000}
+        aria-label="Section content (1,000 characters max)"
         onChange={(e) => setContent(e.target.value)}
         placeholder="Paste your section HTML, JSX, or describe your section layout here..."
         className="min-h-[120px] w-full rounded-lg border border-border bg-background p-3 text-sm placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-1 focus:ring-ring"
       />
 
+      <label className="mt-3 flex items-start gap-2 text-xs text-muted-foreground"><input type="checkbox" checked={allowProvider} onChange={e=>setAllowProvider(e.target.checked)} /> Allow sending this section to OpenRouter for AI feedback. Do not include secrets or confidential content.</label>
       <button
         type="button"
         onClick={handleAnalyze}

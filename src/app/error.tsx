@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { RefreshCw, Home } from "lucide-react";
 import { useEffect } from "react";
@@ -22,7 +23,7 @@ export default function GlobalError({
   useEffect(() => {
     // Log error to telemetry in production
     if (process.env.NODE_ENV === "production") {
-      console.error("[GlobalError]", error.digest ?? error.message);
+      console.error("[GlobalError]", error.digest ?? "unavailable");
     }
   }, [error]);
 
@@ -47,8 +48,7 @@ export default function GlobalError({
 
         {/* Description */}
         <p className="mt-4 max-w-[50ch] text-base leading-relaxed text-muted-foreground">
-          An unexpected error occurred. This has been logged and we&apos;re
-          looking into it. You can try again or head back home.
+          An unexpected error occurred. You can try again or head back home.
         </p>
 
         {/* Actions */}
@@ -57,7 +57,7 @@ export default function GlobalError({
             <RefreshCw className="mr-2 size-4" />
             Try again
           </Button>
-          <Button variant="outline" render={<a href="/" />}>
+          <Button variant="outline" render={<Link href="/" />}>
             <Home className="mr-2 size-4" />
             Go home
           </Button>

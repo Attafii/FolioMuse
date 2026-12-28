@@ -12,30 +12,11 @@
 // Safety: tools are read-only and attribution-safe by construction — see
 // src/mcp/tools.ts header for the full contract.
 
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import "dotenv/config";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-
-import { TOOLS } from "./tools";
+import { createServer } from "./server-factory";
 import { closeDb } from "./data";
-import type { ToolDef } from "./tools";
-
-export const SERVER_INFO = { name: "foliomuse-mcp", version: "0.1.0" } as const;
-
-export function createServer(): McpServer {
-  const server = new McpServer(SERVER_INFO, {
-    instructions:
-      "FolioMuse gives agents read-only access to 140+ real, attributed portfolio references. " +
-      "Search with search_portfolios, inspect with get_portfolio_reference, aggregate with " +
-      "list_section_patterns (respect r2FloorMet), and personalize with recommend_portfolios_for_resume. " +
-      "Reference & derive only — never reproduce a creator's copy, code, or assets verbatim.",
-  });
-
-  for (const tool of TOOLS as ToolDef[]) {
-    // registerTool validates args against the Zod (Standard Schema) inputSchema.
-    server.registerTool(tool.name, { description: tool.description, inputSchema: tool.inputSchema }, tool.handler);
-  }
-  return server;
-}
+export { createServer, SERVER_INFO } from "./server-factory";
 
 async function main() {
   const server = createServer();

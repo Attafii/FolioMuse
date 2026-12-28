@@ -8,29 +8,10 @@ export const runtime = "edge";
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
-  const title = searchParams.get("title") || "Portfolio";
-  const creator = searchParams.get("creator") || "Unknown";
-  const role = searchParams.get("role") || "Developer";
-  const quality = searchParams.get("quality") || "L2";
-
-  const qualityLabels: Record<string, string> = {
-    L0: "Unusable",
-    L1: "Minimal",
-    L2: "Adequate",
-    L3: "Strong",
-    L4: "Exemplary",
-  };
-
-  const qualityStars: Record<string, number> = {
-    L0: 1,
-    L1: 2,
-    L2: 3,
-    L3: 4,
-    L4: 5,
-  };
-
-  const stars = qualityStars[quality] || 3;
-  const starString = "★".repeat(stars) + "☆".repeat(5 - stars);
+  const title = (searchParams.get("title") || "Portfolio inspiration gallery").slice(0, 120);
+  const creator = searchParams.get("creator")?.slice(0, 70);
+  const role = searchParams.get("role")?.slice(0, 70);
+  const subtitle = creator && role ? "Reference by " + creator + ", " + role : "Explore attributed portfolio references.";
 
   return new ImageResponse(
     (
@@ -118,25 +99,10 @@ export async function GET(request: NextRequest) {
               marginBottom: "24px",
             }}
           >
-            by {creator} · {role}
+            {subtitle}
           </p>
-
-          {/* Quality badge */}
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "12px",
-              padding: "12px 24px",
-              borderRadius: "9999px",
-              background: "rgba(255, 255, 255, 0.1)",
-              border: "1px solid rgba(255, 255, 255, 0.2)",
-            }}
-          >
-            <span style={{ color: "#facc15", fontSize: "24px" }}>{starString}</span>
-            <span style={{ color: "#a1a1aa", fontSize: "16px" }}>
-              {qualityLabels[quality] || quality}
-            </span>
+          <div style={{ display: "flex", padding: "12px 24px", borderRadius: "9999px", background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.2)", color: "#c4b5fd", fontSize: "16px" }}>
+            {creator && role ? "Portfolio reference" : "Design inspiration"}
           </div>
         </div>
 
@@ -152,7 +118,7 @@ export async function GET(request: NextRequest) {
             fontSize: "16px",
           }}
         >
-          foliomuse.com
+          foliomuse.attafii.dev
         </div>
       </div>
     ),

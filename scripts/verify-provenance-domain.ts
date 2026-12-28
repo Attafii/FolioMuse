@@ -648,10 +648,11 @@ async function runScenarios(): Promise<void> {
       "  → removal status REQUESTED (durable, never deleted)",
       `got ${removal?.status}`,
     );
+    const privateRemoval = removal ? await provenance.findRemovalById(removal.id) : null;
     assert(
-      removal?.requestedBy === "reviewer-2",
+      privateRemoval?.requestedBy === "reviewer-2",
       "  → removal.requestedBy = resolving reviewer",
-      `got ${removal?.requestedBy}`,
+      `got ${privateRemoval?.requestedBy}`,
     );
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);

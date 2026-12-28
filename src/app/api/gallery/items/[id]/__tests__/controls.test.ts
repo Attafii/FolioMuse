@@ -4,8 +4,8 @@
 
 import { describe, it, expect } from "vitest";
 
-import { createClaimPost } from "@/app/api/gallery/items/[id]/claims/route";
-import { createRemovalPost } from "@/app/api/gallery/items/[id]/removal-request/route";
+import { createClaimPost } from "@/app/api/gallery/items/[id]/claims/handler";
+import { createRemovalPost } from "@/app/api/gallery/items/[id]/removal-request/handler";
 
 const MOCK_TOKEN = "mock-turnstile-token";
 const PUBLIC_IP = "203.0.113.10";

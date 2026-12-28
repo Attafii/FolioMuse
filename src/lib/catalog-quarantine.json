@@ -1,0 +1,56 @@
+[
+  {
+    "id": "cmt8usxsq04origkternjvy8o",
+    "sourceUrl": "https://abhisheksah.dev",
+    "reason": "Online slot landing page title replaces personal portfolio",
+    "checkedAt": "2026-12-27T22:54:17.284113+00:00"
+  },
+  {
+    "id": "cmt8usinn02dwigktzdxny4lb",
+    "sourceUrl": "https://indrajeet.me",
+    "reason": "Redirect to unrelated gambling brand, corroborated by destination host and title",
+    "checkedAt": "2026-12-27T22:55:18.930811+00:00"
+  },
+  {
+    "id": "cmt8ut1ms05biigktn8k2un2m",
+    "sourceUrl": "https://karrarnazim.space",
+    "reason": "Redirect to expired-domain sales listing",
+    "checkedAt": "2026-12-27T22:55:29.923191+00:00"
+  },
+  {
+    "id": "cmt8us5vy00j6igktvu9vvzbp",
+    "sourceUrl": "https://www.kyledorosz.com/",
+    "reason": "Unrelated redirected domain and gambling-brand title; no portfolio identity",
+    "checkedAt": "2026-12-27T22:55:35.046056+00:00"
+  },
+  {
+    "id": "cmt8ut2is05gligktdqo28n9m",
+    "sourceUrl": "https://madhuravas.online",
+    "reason": "Redirect to expired-domain sales listing",
+    "checkedAt": "2026-12-27T22:55:39.195536+00:00"
+  },
+  {
+    "id": "cmt8ut7l9060bigktuqy2d2d2",
+    "sourceUrl": "https://swaroop.codes",
+    "reason": "Redirect to explicit expired-domain sales listing",
+    "checkedAt": "2026-12-27T22:56:44.982309+00:00"
+  },
+  {
+    "id": "cmt8ut8gj062yigktdh323cjo",
+    "sourceUrl": "https://vallarasuk.com",
+    "reason": "Redirect to unrelated online slot destination, identified by title",
+    "checkedAt": "2026-12-27T22:57:11.113235+00:00"
+  },
+  {
+    "id": "cmt8usbxm01g5igkt9176m78f",
+    "sourceUrl": "https://aditya113141.github.io",
+    "reason": "Explicit removal notice in title",
+    "checkedAt": "2026-12-27T23:12:44.807549+00:00"
+  },
+  {
+    "id": "cmt8ussaa03urigkthzlq7x30",
+    "sourceUrl": "https://tejas-gupta.com",
+    "reason": "Explicit registrar/parking/domain sale title or metadata",
+    "checkedAt": "2026-12-27T23:17:32.522855+00:00"
+  }
+]

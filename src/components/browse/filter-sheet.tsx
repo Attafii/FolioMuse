@@ -42,6 +42,7 @@ export function FilterSheet(props: FilterControlsProps) {
             <Button
               variant="outline"
               size="sm"
+              className="min-h-11"
               data-testid="browse-sheet-trigger"
             />
           }
@@ -69,6 +70,7 @@ export function FilterSheet(props: FilterControlsProps) {
           </SheetHeader>
           <div className="max-h-[85dvh] overflow-y-auto p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
             <FilterControls {...props} />
+            <Button className="mt-4 min-h-11 w-full" onClick={() => setOpen(false)}>Show {props.resultCount.toLocaleString()} references</Button>
           </div>
         </SheetContent>
       </Sheet>

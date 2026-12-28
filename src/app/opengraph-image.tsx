@@ -170,7 +170,7 @@ export default async function OGImage() {
                 margin: 0,
               }}
             >
-              Informed by real examples, sharpened by AI feedback, assembled with an agent.
+              Discover attributed references and curated design patterns.
             </p>
           </div>
 

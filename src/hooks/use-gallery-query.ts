@@ -45,7 +45,7 @@ export interface GalleryFacets {
   consents: GalleryFacet[];
 }
 
-interface PageState {
+export interface GalleryPageState {
   items: import("@/domain/curation/types").GalleryItemSummary[];
   total: number;
   page: number;
@@ -53,6 +53,9 @@ interface PageState {
   loading: boolean;
   error: string | null;
 }
+
+type PageState = GalleryPageState;
+export type GalleryPageData = Omit<PageState, "loading" | "error">;
 
 function serialize(params: GalleryQueryParams): string {
   const sp = new URLSearchParams();
@@ -87,91 +90,68 @@ function emit(key: string) {
   listeners.get(key)?.forEach((fn) => fn());
 }
 
-export function useGalleryQuery(params: GalleryQueryParams): PageState & {
-  refetch: () => void;
-} {
-  // Stable serialization regardless of caller-side object identity.
+export function useGalleryQuery(
+  params: GalleryQueryParams,
+  initialPage?: GalleryPageData,
+): PageState & { refetch: () => void } {
   const qs = serialize(params);
   const key = qs;
+  const empty: PageState = {
+    items: [], total: 0, page: params.page ?? 1,
+    pageSize: params.pageSize ?? 24, loading: true, error: null,
+  };
+  const seeded: PageState | undefined = initialPage
+    ? { ...initialPage, loading: false, error: null }
+    : undefined;
+  const [result, setResult] = useState<{ key: string; value: PageState }>(() => ({
+    key, value: seeded ?? empty,
+  }));
 
-  const [state, setState] = useState<PageState>(
-    () =>
-      pageCache.get(key) ?? {
-        items: [],
-        total: 0,
-        page: params.page ?? 1,
-        pageSize: params.pageSize ?? 24,
-        loading: true,
-        error: null,
-      },
-  );
-
-  const load = useCallback(
-    async (force = false): Promise<PageState> => {
-      if (!force && pageCache.has(key)) {
-        return pageCache.get(key)!;
-      }
-      const existing = inFlight.get(key);
-      if (existing) return existing;
-
-      const p = fetchPage(key, qs)
-        .then((fresh) => {
-          pageCache.set(key, fresh);
-          emit(key);
-          return fresh;
-        })
-        .catch(() => {
-          const failed: PageState = {
-            items: [],
-            total: 0,
-            page: 1,
-            pageSize: params.pageSize ?? 24,
-            loading: false,
-            error: "The gallery could not be loaded right now.",
-          };
-          emit(key);
-          return failed;
-        })
-        .finally(() => inFlight.delete(key));
-      inFlight.set(key, p);
-      return p;
-    },
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- params are serialized above
-    [key, qs],
-  );
-
-  // Ensure stale state doesn't flash old page data: when key has no cache,
-  // show loading immediately instead of keeping previous page's items.
-  useEffect(() => {
-    if (!pageCache.has(key)) {
-      setState((prev) => ({ ...prev, loading: true, error: null }));
-    }
-  }, [key]);
+  const load = useCallback(async (): Promise<PageState> => {
+    const existing = inFlight.get(key);
+    if (existing) return existing;
+    const p = fetchPage(key, qs)
+      .then((fresh) => {
+        // Bound client memory; a query is revalidated on every navigation.
+        if (pageCache.size >= 50 && !pageCache.has(key)) {
+          const oldest = pageCache.keys().next().value;
+          if (oldest !== undefined) pageCache.delete(oldest);
+        }
+        pageCache.set(key, fresh);
+        emit(key);
+        return fresh;
+      })
+      .catch((): PageState => ({
+        items: [], total: 0, page: 1, pageSize: params.pageSize ?? 24,
+        loading: false, error: "The gallery could not be loaded right now.",
+      }))
+      .finally(() => inFlight.delete(key));
+    inFlight.set(key, p);
+    return p;
+  }, [key, qs, params.pageSize]);
 
   useEffect(() => {
     let cancelled = false;
-    // Cache hits were already seeded by the lazy useState initializer; the
-    // effect only starts/awaits fetches — never setState synchronously.
     void load().then((fresh) => {
-      if (!cancelled) setState(fresh);
+      if (!cancelled) setResult({ key, value: fresh });
     });
     const listener = () => {
       const cached = pageCache.get(key);
-      if (cached) setState(cached);
+      if (cached) setResult({ key, value: cached });
     };
     const set = listeners.get(key) ?? new Set();
     set.add(listener);
     listeners.set(key, set);
     return () => {
       cancelled = true;
-      listeners.get(key)?.delete(listener);
+      set.delete(listener);
+      if (!set.size) listeners.delete(key);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- key fully identifies params
-  }, [key]);
+  }, [key, load]);
 
-  const refetch = useCallback(() => void load(true).then(setState), [load]);
-
-  return { ...state, refetch };
+  const refetch = useCallback(() => void load().then((fresh) => setResult({ key, value: fresh })), [key, load]);
+  const view = result.key === key ? result.value : seeded ?? empty;
+  return { ...view, refetch };
 }
 
 // â”€â”€ Facets â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€

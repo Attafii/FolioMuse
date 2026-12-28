@@ -42,7 +42,7 @@ export function FinalCta() {
           </h2>
 
           <p className="max-w-[55ch] text-lg leading-relaxed text-muted-foreground">
-            Browse real examples, get AI-powered feedback, and assemble a
+            Browse real examples, save references, and find inspiration for a
             portfolio that is genuinely your own.
           </p>
         </motion.div>

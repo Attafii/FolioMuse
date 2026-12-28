@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import { LikedPageClient } from "@/components/liked/liked-page-client";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/liked" },
+  robots: { index: false, follow: true },
   title: "Liked portfolios - FolioMuse",
   description: "Your saved and preferred portfolio references.",
 };

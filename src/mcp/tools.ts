@@ -21,6 +21,7 @@ import {
   matchResumeToSummaries,
   searchAcceptedFiltered,
 } from "./data";
+import { curationRating } from "@/lib/curation-rating";
 import type { GalleryItemSummary } from "@/domain/curation/types";
 
 /** Attribution-safe wire shape for summaries (deliberately minimal). */
@@ -30,10 +31,13 @@ function toSummaryWire(item: GalleryItemSummary) {
     title: item.title,
     creatorName: item.attribution.creatorName,
     sourceUrl: item.attribution.sourceUrl,
+    licenceType: item.attribution.licenseType,
+    consentTier: item.consentTier,
     creatorRole: item.creatorRole,
     styleTags: item.styleTags,
     stackTags: item.stackTags,
     qualityLevel: item.qualityLevel,
+    curationRating: curationRating(item.qualityLevel),
     screenshotUrl: item.mediaUrl,
     detailHint: `get_portfolio_reference(id="${item.id}")`,
     githubUrl: item.githubUrl ?? null,
@@ -53,9 +57,9 @@ export const TOOLS: ToolDef[] = [
   {
     name: "search_portfolios",
     description:
-      "Search the FolioMuse gallery of 140+ real, attributed developer/designer portfolios. " +
+      "Search the FolioMuse gallery of real, attributed portfolios. " +
       "Filter by free-text query, exact role (Designer|Frontend|Backend|Full Stack|AI/ML|Mobile|DevOps|Data|Game Dev|Security), " +
-      "and/or tags. Returns attribution-safe metadata + live screenshot URLs only.",
+      "and/or tags. Returns attribution-safe metadata, editorial curation levels (not reviews) and live screenshot URLs only.",
     inputSchema: z.object({
       q: z.string().max(120).optional().describe("Free text matched against title, creator, role, and tags."),
       role: z.string().max(20).optional().describe("Exact role filter (case-insensitive)."),
@@ -75,7 +79,7 @@ export const TOOLS: ToolDef[] = [
       const limit = Math.min(args.limit ?? 10, 25);
       const base = {
         q: args.q?.trim() || undefined,
-        role: args.role?.trim() || undefined,
+        role: args.role?.trim() ? [args.role.trim()] : undefined,
         sort: "newest" as const,
         page: 1,
       };
@@ -96,7 +100,7 @@ export const TOOLS: ToolDef[] = [
       }
 
       const payload = {
-        totalInGallery: page.total,
+        totalMatchingGalleryItems: page.total,
         matches: page.items.length,
         results: page.items.slice(0, limit).map(toSummaryWire),
         usageNote: USAGE_NOTE,
@@ -139,6 +143,7 @@ export const TOOLS: ToolDef[] = [
         styleTags: detail.styleTags,
         stackTags: detail.stackTags,
         qualityLevel: detail.qualityLevel,
+        curationRating: curationRating(detail.qualityLevel),
         consentTier: detail.consentTier,
         licence: detail.provenance?.licence ?? null,
         captures: {
@@ -168,7 +173,7 @@ export const TOOLS: ToolDef[] = [
   {
     name: "list_section_patterns",
     description:
-      "List section patterns (hero, project grid, contact CTA, â€¦) aggregated across the whole gallery. " +
+      "List section patterns (hero, project grid, contact CTA, â€¦) aggregated from a bounded eligible sample (up to 500 section records). " +
       "Each pattern reports itemCount, distinctCreators, and whether the R2 floor (â‰¥3 items / â‰¥2 creators) " +
       "is met. Below-floor patterns MUST be treated as insufficient data â€” no single-source lessons exist.",
     inputSchema: z.object({}),
@@ -186,7 +191,7 @@ export const TOOLS: ToolDef[] = [
   {
     name: "recommend_portfolios_for_resume",
     description:
-      "Given a developer's resume / bio text (skills, roles, technologies), rank the gallery and return the " +
+      "Given a developer's resume / bio text (skills, roles, technologies), rank a bounded eligible sample (up to 500 newest) and return the " +
       "best-matching attributed portfolios to use as references, each with machine-readable reason codes " +
       "(ROLE_MATCH / TAG_MATCH / QUALITY). Metadata-only; pair with get_portfolio_reference for details.",
     inputSchema: z.object({

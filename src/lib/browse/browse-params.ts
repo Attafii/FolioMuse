@@ -37,21 +37,21 @@ export function parseBrowseParams(
     return out;
   };
 
-  const q = params.get("q")?.trim() ?? "";
+  const q = (params.get("q")?.trim() ?? "").slice(0, 120);
 
   const sortRaw = params.get("sort")?.trim() ?? "";
   const sortParsed = sortSchema.safeParse(sortRaw);
   const sort: SortKey = sortParsed.success ? sortParsed.data : "newest";
 
   const pageRaw = Number.parseInt(params.get("page") ?? "", 10);
-  const page = Number.isNaN(pageRaw) || pageRaw < 1 ? 1 : pageRaw;
+  const page = !Number.isSafeInteger(pageRaw) || pageRaw < 1 ? 1 : Math.min(pageRaw, 10_000);
 
   return {
     q,
-    roles: readRepeated("role"),
-    styles: readRepeated("style"),
-    quality: readEnum("quality", qualitySchema),
-    consent: readEnum("consent", consentSchema),
+    roles: readRepeated("role").filter((value) => value.length <= 40).slice(0, 10),
+    styles: readRepeated("style").filter((value) => value.length <= 60).slice(0, 10),
+    quality: readEnum("quality", qualitySchema).slice(0, 5),
+    consent: readEnum("consent", consentSchema).slice(0, 3),
     sort,
     page,
   };

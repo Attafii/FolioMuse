@@ -3,7 +3,8 @@ import type { NextRequest } from "next/server";
 
 export function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
-  const protectedPaths = ["/builder", "/mcp"];
+  // The MCP connection guide is public documentation; private builder remains gated.
+  const protectedPaths = ["/builder"];
   const isProtected = protectedPaths.some((p) => pathname.startsWith(p));
 
   if (isProtected) {
@@ -17,5 +18,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/builder/:path*", "/mcp/:path*"],
+  matcher: ["/builder/:path*"],
 };

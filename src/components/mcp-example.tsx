@@ -53,8 +53,8 @@ export function McpExample() {
       <SectionHeader
         id="mcp-example-heading"
         eyebrow="Concrete example"
-        title="See the FolioMuse agent at work"
-        description="How the agent helps you build - without ever copying a portfolio."
+        title="How reference-guided research could help"
+        description="Illustrative example of an AI client using references to support original work."
       />
 
       <div className="flex flex-col gap-6 rounded-2xl border border-border bg-muted/30 p-6 sm:p-8">
@@ -96,13 +96,11 @@ export function McpExample() {
         </div>
 
         <p className="border-t border-border pt-4 text-xs leading-relaxed text-muted-foreground">
-          Why it works this way: the agent never shows or copies a single
-          portfolio&rsquo;s full content. It generalizes patterns across at
-          least three items (R2), keeps attribution with anything it references
-          (R3), and only ever writes content you authored or synthesized
-          guidance - never gallery copy (R5). Suggestions are yours to accept
-          or reject, and anything the agent writes is marked in your edit
-          history (R6, R7).
+          This is an illustrative conversation, not a live answer or a measured
+          result. FolioMuse MCP tools expose attributed reference metadata and
+          eligible aggregated patterns; your AI client may use those references
+          to help you formulate original ideas. You choose and apply any edits
+          in your own editor.
         </p>
       </div>
     </section>

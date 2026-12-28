@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
+import { SITE_TITLE, SITE_DESCRIPTION } from "@/lib/public-site";
 
 import { BentoFeatures } from "@/components/bento-features";
 import { EditorialCollections } from "@/components/editorial-collections";
 import { FeaturedShowcase } from "@/components/featured-showcase";
 import { FinalCta } from "@/components/final-cta";
 import { Footer } from "@/components/footer";
-import { HeroSection } from "@/components/hero-section";
 import { HowItWorks } from "@/components/how-it-works";
 import { McpExample } from "@/components/mcp-example";
 import { NewNotable } from "@/components/new-notable";
 import { NewsletterForm } from "@/components/newsletter-form";
+import { FounderPick } from "@/components/founder-pick";
+import { loadPublicGalleryPage } from "@/lib/load-public-gallery";
+import { loadFeaturedGallery } from "@/lib/load-featured-gallery";
 import { PortfolioOfTheDay } from "@/components/portfolio-of-the-day";
 import { RoleExplorer } from "@/components/role-explorer";
 import { SearchHero } from "@/components/search-hero";
@@ -17,14 +20,11 @@ import { SectionHeader } from "@/components/section-header";
 import { WhyPortfoliosMatter } from "@/components/why-portfolios-matter";
 
 export const metadata: Metadata = {
-  title: "FolioMuse — Portfolio Inspiration Gallery | 2,000+ Real Portfolios",
-  description:
-    "Browse 2,000+ real portfolios from designers, developers, and creators. AI-rated, curated, and ready to inspire your next project. Find portfolio examples by role, style, or tech stack.",
-  openGraph: {
-    title: "FolioMuse — Portfolio Inspiration Gallery | 2,000+ Real Portfolios",
-    description:
-      "Browse 2,000+ real portfolios from designers, developers, and creators. AI-rated, curated, and ready to inspire your next project.",
-  },
+  title: { absolute: SITE_TITLE },
+  description: SITE_DESCRIPTION,
+  alternates: { canonical: "/" },
+  openGraph: { title: SITE_TITLE, description: SITE_DESCRIPTION, url: "/", type: "website", images: [{ url: "/api/og", width: 1200, height: 630 }] },
+  twitter: { card: "summary_large_image", title: SITE_TITLE, description: SITE_DESCRIPTION, images: ["/api/og"] },
 };
 
 /**
@@ -48,24 +48,31 @@ export const metadata: Metadata = {
  * Server component — no client hooks here (interactivity lands with the
  * section components).
  */
-export default function HomePage() {
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  const [{ founder, daily, utcDate }, initialGallery] = await Promise.all([loadFeaturedGallery(), loadPublicGalleryPage({ q: "", sort: "quality", page: 1, pageSize: 6 }).catch(() => undefined)]);
   return (
     <>
       <main
         id="main-content"
-        className="mx-auto flex w-full max-w-6xl flex-col gap-16 px-4 pb-24 pt-12 sm:px-6 lg:px-8"
+        className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 pb-24 pt-3 sm:gap-10 sm:pt-6 sm:px-6 lg:px-8"
       >
         {/* ── 1. Hero (animated headline + CTAs + stats) ─────────────────── */}
-        <HeroSection />
+
 
         {/* ── 2. Search (centered search with autocomplete) ──────────────── */}
         <SearchHero />
+        <NewNotable initialPage={initialGallery ? { ...initialGallery, page: 1, pageSize: 6 } : undefined} />
 
         {/* ── 2.5. Portfolio of the Day (featured spotlight) ─────────────── */}
-        <PortfolioOfTheDay />
+        {(founder || daily) && <div className="grid min-w-0 gap-4 sm:grid-cols-2 lg:gap-6">
+          <FounderPick item={founder} />
+          <PortfolioOfTheDay key={daily?.id ?? utcDate} selected={daily} utcDate={utcDate} />
+        </div>}
 
         {/* ── 3. New & notable (top 6 quality-ranked portfolios) ─────────── */}
-        <NewNotable />
+
 
         {/* ── 4. Why portfolios matter (stats & social proof) ────────────── */}
         <WhyPortfoliosMatter />

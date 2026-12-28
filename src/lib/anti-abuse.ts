@@ -1,3 +1,5 @@
+import { createDurableSubmissionRateLimiter, reserveSubmissionQuota } from "@/lib/submission-quota";
+
 // Anti-abuse contracts for public claim/removal submissions
 // (plan portfolio-detail-page T4, ADR-0007 D5).
 //
@@ -33,42 +35,45 @@ export function createTurnstileVerifier(provider: TurnstileProvider): TurnstileV
   };
 }
 
-/**
- * Production Cloudflare Turnstile siteverify binding. Reads
- * TURNSTILE_SECRET_KEY; fails closed when unset or on provider error.
- * Shared by the claim and removal-request routes (single definition).
- */
-export function createCloudflareTurnstileVerifier(): TurnstileVerifier {
-  return createTurnstileVerifier(async (token, remoteIp) => {
-    if (!process.env.TURNSTILE_SECRET_KEY) return { success: false };
+/** Server-side Cloudflare verification scoped to the configured site and form. */
+export function createCloudflareTurnstileVerifier(action: string): TurnstileVerifier {
+  return async (token) => {
+    const secret = process.env.TURNSTILE_SECRET_KEY;
+    const hostname = process.env.TURNSTILE_EXPECTED_HOSTNAME?.trim().toLowerCase();
+    if (!secret || !hostname) throw new Error("Verification unavailable");
     const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
       method: "POST",
+      redirect: "error",
+      cache: "no-store",
+      signal: AbortSignal.timeout(5000),
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        secret: process.env.TURNSTILE_SECRET_KEY,
-        response: token,
-        remoteip: remoteIp ?? undefined,
-      }),
+      body: JSON.stringify({ secret, response: token }),
     });
-    const data = (await res.json()) as { success?: boolean };
-    return { success: data.success === true };
-  });
+    if (!res.ok) throw new Error("Verification unavailable");
+    const result: unknown = await res.json();
+    if (!result || typeof result !== "object") return false;
+    const data = result as Record<string, unknown>;
+    if (Array.isArray(data["error-codes"]) &&
+        data["error-codes"].some((code) => code === "internal-error" || code === "invalid-input-secret")) {
+      throw new Error("Verification unavailable");
+    }
+    return data.success === true && data.action === action && data.hostname === hostname;
+  };
 }
 
-/**
- * Default protected-submission policy (ADR-0007 D5): 5 per IP per 10 minutes
- * plus a 20/day cap. The returned limiter is the in-memory contract/fake -
- * production must bind a deployment-backed limiter before going live.
- */
+/** Shared quotas: five attempts per ten minutes and twenty per rolling day. */
 export function createSubmissionRateLimiter(): RateLimiter {
-  // Production must inject a deployment-backed implementation before these
-  // routes are enabled. Failing closed is safer than silently running a
-  // process-local limiter that resets on every instance/restart.
-  if (process.env.NODE_ENV === "production") {
-    return { allow: () => false };
-  }
-  return createSlidingWindowRateLimiter({ max: 5, windowMs: 600_000, dailyMax: 20 });
+  if (process.env.NODE_ENV !== "production") return localSubmissionRateLimiter;
+  if (process.env.RIGHTS_PRIVATE_INTAKE_READY !== "true") return { allow: async () => { throw new Error("Intake unavailable"); } };
+  return createDurableSubmissionRateLimiter(
+    process.env.RIGHTS_RATE_LIMIT_SECRET,
+    reserveSubmissionQuota,
+  );
 }
+
+const localSubmissionRateLimiter = createSlidingWindowRateLimiter({
+  max: 5, windowMs: 600_000, dailyMax: 20,
+});
 
 export interface RateLimiterOptions {
   max: number; // submissions per window
@@ -78,7 +83,7 @@ export interface RateLimiterOptions {
 }
 
 export interface RateLimiter {
-  allow: (ip: string) => boolean;
+  allow: (ip: string) => boolean | Promise<boolean>;
 }
 
 /**

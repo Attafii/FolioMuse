@@ -32,7 +32,7 @@ describe("MCP tool registry (charter contract)", () => {
   });
 
   // Handlers hit the live gallery corpus (~2k rows) — allow DB latency.
-  it("every handler output carries the do-not-copy usage note", { timeout: 30_000 }, async () => {
+  it.skipIf(!process.env.DATABASE_URL)("every handler output carries the do-not-copy usage note", { timeout: 30_000 }, async () => {
     for (const tool of TOOLS) {
       const args =
         tool.name === "get_portfolio_reference"
@@ -60,7 +60,7 @@ describe("MCP tool registry (charter contract)", () => {
 
 describe("aggregatePatternRows (R2 floor)", () => {
   const rows = (spec: [string, string, string][]): PatternRow[] =>
-    spec.map(([sectionType, creatorId, itemTitle]) => ({ sectionType, creatorId, itemTitle }));
+    spec.map(([sectionType, creatorId, itemTitle]) => ({ sectionType, creatorId, itemTitle, itemId:itemTitle, creatorName:creatorId,sourceUrl:"https://example.test" }));
 
   it("marks a pattern met when ≥3 items AND ≥2 distinct creators", () => {
     const out = aggregatePatternRows(
@@ -92,9 +92,9 @@ describe("aggregatePatternRows (R2 floor)", () => {
   it("caps examples at 5 and sorts by size desc", () => {
     const many: PatternRow[] = [];
     for (let i = 0; i < 8; i++) {
-      many.push({ sectionType: "hero", creatorId: `c${i}`, itemTitle: `T${i} — Portfolio` });
+      many.push({ sectionType: "hero", creatorId: `c${i}`, itemTitle: `T${i}`, itemId:`fixture-${i}`, creatorName:`C${i}`,sourceUrl:"https://example.test" });
     }
-    many.push({ sectionType: "about", creatorId: "cx", itemTitle: "X — Portfolio" });
+    many.push({ sectionType: "about", creatorId: "cx", itemTitle: "X", itemId:"fixture-x",creatorName:"X",sourceUrl:"https://example.test" });
     const out = aggregatePatternRows(many);
     expect(out[0].sectionType).toBe("hero");
     expect(out[0].examples.length).toBe(5);

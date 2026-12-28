@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Search, X, Clock, TrendingUp } from "lucide-react";
+import { Search, X, ExternalLink, Shuffle } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -45,15 +46,6 @@ function addRecentSearch(query: string) {
   localStorage.setItem(RECENT_KEY, JSON.stringify(recent.slice(0, MAX_RECENT)));
 }
 
-const POPULAR_SEARCHES = [
-  "Frontend Developer",
-  "Designer",
-  "Full Stack",
-  "AI/ML",
-  "minimal",
-  "dark mode",
-];
-
 function ResultCard({
   item,
   active,
@@ -66,13 +58,12 @@ function ResultCard({
   onOpen: () => void;
 }) {
   return (
-    <a
-      href={item.attribution.sourceUrl}
-      target="_blank"
-      rel="noopener noreferrer"
+    <div className="flex min-w-0 items-center gap-2">
+    <Link
+      href={`/gallery/${item.id}`}
       onMouseEnter={onMouseEnter}
       onClick={onOpen}
-      className={`flex flex-col gap-2 rounded-md border p-4 transition-colors ${
+      className={`flex min-w-0 flex-1 flex-col gap-2 rounded-md border p-3 transition-colors ${
         active
           ? "border-ring bg-accent"
           : "border-border bg-card hover:border-ring/60"
@@ -95,7 +86,9 @@ function ResultCard({
           ))}
         </div>
       ) : null}
-    </a>
+    </Link>
+    <a href={item.attribution.sourceUrl} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${item.title} (new tab)`} className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg border border-border px-3 text-xs hover:bg-muted"><ExternalLink className="size-4" aria-hidden/> Visit</a>
+    </div>
   );
 }
 
@@ -209,7 +202,7 @@ export function SearchHero() {
       e.preventDefault();
       const target = results[activeIndex];
       reportOpen(target);
-      window.open(target.attribution.sourceUrl, "_blank", "noopener,noreferrer");
+      router.push(`/gallery/${target.id}`);
       closePanel();
     }
   }
@@ -222,27 +215,26 @@ export function SearchHero() {
     <section
       aria-labelledby="masthead-heading"
       data-testid="masthead"
-      className="flex flex-col items-center gap-8 py-16 sm:py-20 lg:py-24"
+      className="relative flex flex-col items-center gap-4 py-4 text-center sm:gap-5 sm:py-8 lg:py-10"
     >
       {/* Site-wide backdrop (grid + shader aurora) is mounted in layout —
           this hero just centers over it like the reference designs. */}
-      <div className="mx-auto flex max-w-3xl flex-col items-center gap-4 text-center">
-        <p className="font-mono text-sm text-muted-foreground">FolioMuse</p>
+      <div className="mx-auto flex max-w-3xl flex-col items-center gap-3 text-center">
+        <p className="rounded-full border border-border/60 bg-card/50 px-4 py-2 font-mono text-xs text-muted-foreground">Real portfolio references · Editorial curation</p>
         <h1
           id="masthead-heading"
-          className="font-display text-4xl font-semibold tracking-tighter sm:text-5xl lg:text-6xl"
+          className="font-display text-3xl font-semibold tracking-tighter sm:text-5xl lg:text-6xl"
         >
           Build a portfolio that is{" "}
           <span className="text-gradient">genuinely your own.</span>
         </h1>
-        <p className="max-w-[65ch] text-lg leading-relaxed text-muted-foreground">
-          Informed by real examples, sharpened by AI feedback, assembled with
-          an agent.
+        <p className="max-w-[65ch] text-base leading-relaxed sm:text-lg text-muted-foreground">
+          Discover real portfolios by role, style or technology, then develop your own original direction.
         </p>
         {facets ? (
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-sm text-muted-foreground">
             <span className="font-semibold text-foreground">
-              {facets.roles.reduce((sum, r) => sum + r.count, 0).toLocaleString()}
+              {(facets.total ?? facets.roles.reduce((sum, r) => sum + r.count, 0)).toLocaleString()}
             </span>
             portfolios
             <span aria-hidden className="text-border">·</span>
@@ -271,7 +263,7 @@ export function SearchHero() {
               router.push("/browse");
             }
           }}
-          className="flex items-center gap-2 rounded-lg border border-input bg-card px-3 focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30"
+          className="flex w-full items-center gap-2 rounded-xl border border-input bg-card px-3 focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30"
         >
           <Search aria-hidden className="h-4 w-4 shrink-0 text-muted-foreground" />
           <label htmlFor="search-input" className="sr-only">
@@ -312,10 +304,15 @@ export function SearchHero() {
               <X aria-hidden className="h-4 w-4" />
             </button>
           ) : null}
+          <button type="submit" className="min-h-11 shrink-0 rounded-lg bg-foreground px-4 text-sm font-semibold text-background">Search</button>
         </form>
+        <div className="flex flex-wrap justify-center gap-2 text-sm">
+          <Link className="inline-flex min-h-11 items-center rounded-full border border-border px-4 hover:bg-muted" href="/browse">Explore all portfolios</Link>
+          <Link className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border px-4 hover:bg-muted" href="/random"><Shuffle aria-hidden className="size-4"/> Surprise me</Link>
+        </div>
 
         {/* â”€â”€ Loading skeletons â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
-        {loading ? (
+        {panelOpen && loading ? (
           <div
             id="search-results"
             data-testid="search-results"
@@ -326,7 +323,7 @@ export function SearchHero() {
         ) : null}
 
         {/* â”€â”€ Error state â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
-        {!loading && error ? (
+        {panelOpen && !loading && error ? (
           <div
             id="search-results"
             data-testid="search-results"

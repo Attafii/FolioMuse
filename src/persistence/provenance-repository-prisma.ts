@@ -25,6 +25,7 @@
 // ────────────────────────────────────────────────────────────────────────────
 
 import { prisma } from "@/lib/prisma";
+import { randomUUID } from "node:crypto";
 import type {
   AiProvenance as AiProvenanceModel,
   Creator as CreatorModel,
@@ -311,17 +312,36 @@ export class ProvenanceRepositoryPrisma implements ProvenanceRepository {
     return mapDbRemoval(db);
   }
 
+  /** Public intake returns only its newly-created receipt, never evidence. */
+  async filePublicOwnershipClaim(input: { itemId: string; claimantName: string; claimantContact: string }): Promise<{ id: string; status: string }> {
+    const rows=await prisma.$queryRaw<{ id:string; status:string }[]>`SELECT * FROM submit_creator_claim(${randomUUID()},${input.itemId},${input.claimantName},${input.claimantContact})`;
+    if(rows.length!==1) throw new Error("Intake unavailable");
+    return rows[0];
+  }
+
+  /** Preserve independent public evidence instead of reusing another request receipt. */
+  async filePublicRemovalRequest(input: {
+    itemId: string;
+    requestedBy: string;
+    reason: string;
+  }): Promise<{ id: string; status: string }> {
+    const rows=await prisma.$queryRaw<{ id:string; status:string }[]>`SELECT * FROM submit_creator_removal(${randomUUID()},${input.itemId},${input.requestedBy},${input.reason})`;
+    if(rows.length!==1) throw new Error("Intake unavailable");
+    return rows[0];
+  }
+
   async findRemovalById(id: string): Promise<RemovalRecord | null> {
     const db = await prisma.removalRecord.findUnique({ where: { id } });
     return db ? mapDbRemoval(db) : null;
   }
 
-  async findActiveRemovalByItemId(itemId: string): Promise<RemovalRecord | null> {
+  async findActiveRemovalByItemId(itemId: string): Promise<Pick<RemovalRecord, "id" | "status"> | null> {
     const db = await prisma.removalRecord.findFirst({
       where: { itemId, status: { in: ["REQUESTED", "EFFECTIVE"] } },
       orderBy: { requestedAt: "desc" },
+      select: { id: true, status: true },
     });
-    return db ? mapDbRemoval(db) : null;
+    return db ? { id: db.id, status: db.status as RemovalStatus } : null;
   }
 
   async markRemovalEffective(removalId: string): Promise<RemovalRecord> {

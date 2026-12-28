@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Home, Search, ArrowLeft } from "lucide-react";
 
@@ -31,15 +32,15 @@ export default function NotFound() {
 
         {/* Actions */}
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <Button render={<a href="/" />}>
+          <Button render={<Link href="/" />}>
             <Home className="mr-2 size-4" />
             Go home
           </Button>
-          <Button variant="outline" render={<a href="/browse" />}>
+          <Button variant="outline" render={<Link href="/browse" />}>
             <Search className="mr-2 size-4" />
             Browse gallery
           </Button>
-          <Button variant="ghost" render={<a href="/" />}>
+          <Button variant="ghost" render={<Link href="/" />}>
             <ArrowLeft className="mr-2 size-4" />
             Go back
           </Button>

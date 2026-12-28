@@ -14,7 +14,7 @@
 //   â‰¥2 distinct creators). Below floor â†’ flagged, never surfaced as advice.
 // - Every reference payload carries the do-not-copy contract (R1â€“R8).
 
-import "dotenv/config";
+
 import { prisma } from "@/lib/prisma";
 import { CurationServiceImpl } from "@/domain/curation/curation-service";
 import {
@@ -25,7 +25,8 @@ import { ProvenanceRepositoryPrisma } from "@/persistence/provenance-repository-
 import type { ProvenanceRebuildQueue } from "@/domain/provenance/ports";
 import type { GalleryItemSummary } from "@/domain/curation/types";
 import { loadPortfolioDetail } from "@/lib/load-portfolio-detail";
-import { GalleryQuerySchema } from "@/lib/gallery-query";
+import { GalleryQuerySchema, buildPublicGalleryWhere } from "@/lib/gallery-query";
+import { LicenceIdSchema, derivePermissionResult } from "@/domain/provenance/schemas";
 import type { PortfolioDetail } from "@/domain/curation/detail-schemas";
 
 const rebuildQueue: ProvenanceRebuildQueue = { enqueueRebuild: async () => {} };
@@ -44,46 +45,34 @@ export const USAGE_NOTE =
 // â”€â”€ Pure helpers (unit-testable without a database) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 export interface PatternRow {
-  sectionType: string;
-  creatorId: string | null;
-  itemTitle: string;
+  sectionType:string;
+  itemId:string;
+  creatorId:string|null;
+  creatorName:string;
+  sourceUrl:string;
+  itemTitle:string;
 }
-
-export interface AggregatedPattern {
-  sectionType: string;
-  itemCount: number;
-  distinctCreators: number;
-  r2FloorMet: boolean;
-  examples: { title: string; creatorName: string }[];
+export interface AggregatedPattern{
+  sectionType:string;
+  itemCount:number;
+  distinctCreators:number;
+  r2FloorMet:boolean;
+  examples:{id:string;title:string;creatorName:string;sourceUrl:string}[];
 }
-
-/**
- * Aggregate raw pattern rows into R2-gated patterns. Pure: rows in, facts
- * out. Below-floor groups are still returned but flagged r2FloorMet=false so
- * callers can honestly say "insufficient data" instead of inventing lessons.
- */
-export function aggregatePatternRows(rows: PatternRow[]): AggregatedPattern[] {
-  const map = new Map<string, { creators: Set<string>; examples: { title: string; creatorName: string }[] }>();
-  for (const row of rows) {
-    const entry = map.get(row.sectionType) ?? {
-      creators: new Set<string>(),
-      examples: [],
-    };
-    if (row.creatorId) entry.creators.add(row.creatorId);
-    if (entry.examples.length < 5) {
-      entry.examples.push({ title: row.itemTitle, creatorName: row.itemTitle.split(" â€” ")[0] });
-    }
-    map.set(row.sectionType, entry);
+export function aggregatePatternRows(rows:PatternRow[]):AggregatedPattern[]{
+  const map=new Map<string,Map<string,PatternRow>>();
+  for(const row of rows){
+    if(!row.creatorId||!row.itemId)continue;
+    const entries=map.get(row.sectionType)??new Map<string,PatternRow>();
+    if(!entries.has(row.itemId))entries.set(row.itemId,row);
+    map.set(row.sectionType,entries);
   }
-  return [...map.entries()]
-    .map(([sectionType, v]) => ({
-      sectionType,
-      itemCount: v.creators.size >= 0 ? Math.max(v.examples.length, v.creators.size) : 0,
-      distinctCreators: v.creators.size,
-      r2FloorMet: v.examples.length >= 3 && v.creators.size >= 2,
-      examples: v.examples.slice(0, 5),
-    }))
-    .sort((a, b) => b.itemCount - a.itemCount);
+  return [...map.entries()].map(([sectionType,entries])=>{
+    const items=[...entries.values()],distinctCreators=new Set(items.map(r=>r.creatorId)).size;
+    const r2FloorMet=items.length>=3&&distinctCreators>=2;
+    return {sectionType,itemCount:items.length,distinctCreators,r2FloorMet,
+      examples:r2FloorMet?items.slice(0,5).map(r=>({id:r.itemId,title:r.itemTitle,creatorName:r.creatorName,sourceUrl:r.sourceUrl})):[]};
+  }).sort((a,b)=>b.itemCount-a.itemCount);
 }
 
 const ROLE_KEYWORDS: Record<string, string[]> = {
@@ -168,6 +157,7 @@ export function matchResumeToSummaries(
     }
     score += Math.min(tagHits, 5);
 
+    if (score === 0) continue;
     if (item.qualityLevel === "L4") { score += 3; reasons.push("QUALITY:L4"); }
     else if (item.qualityLevel === "L3") { score += 2; reasons.push("QUALITY:L3"); }
 
@@ -180,7 +170,13 @@ export function matchResumeToSummaries(
 // â”€â”€ DB-backed accessors (thin, read-only) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 export async function listAcceptedSummaries(): Promise<GalleryItemSummary[]> {
-  return curation.listAccepted();
+  const items:GalleryItemSummary[]=[];
+  for(let page=1;page<=5;page++){
+    const result=await curation.listAcceptedFiltered(GalleryQuerySchema.parse({sort:"newest",page,pageSize:100}));
+    items.push(...result.items);
+    if(result.items.length<100||items.length>=result.total)break;
+  }
+  return items;
 }
 
 /** Server-filtered search for MCP tools — DB executes q/role/tag constraints. */
@@ -196,23 +192,17 @@ export async function getPortfolioReference(id: string): Promise<PortfolioDetail
 }
 
 export async function getAggregatedPatterns(): Promise<AggregatedPattern[]> {
-  const records = await prisma.sectionRecord.findMany({
-    select: {
-      sectionType: true,
-      item: {
-        select: {
-          title: true,
-          attribution: { select: { creatorId: true } },
-        },
-      },
-    },
-    take: 500,
+  const records=await prisma.sectionRecord.findMany({
+    where:{item:{is:{AND:[buildPublicGalleryWhere(),{consent:{is:{tier:{in:["PATTERN_DERIVE","FULL"]}}},supersedingAssertions:{none:{}}}]}}},
+    select:{sectionType:true,item:{select:{id:true,title:true,consent:{select:{tier:true}},attribution:{select:{creatorId:true,creatorName:true,sourceUrl:true,licenseType:true}}}}},
+    orderBy:{id:"asc"},take:500,
   });
-  const rows: PatternRow[] = records.map((r) => ({
-    sectionType: r.sectionType,
-    creatorId: r.item.attribution.creatorId,
-    itemTitle: r.item.title,
-  }));
+  const rows:PatternRow[]=[];
+  for(const r of records){
+    const licence=LicenceIdSchema.safeParse(r.item.attribution.licenseType),tier=r.item.consent.tier;
+    if(!licence.success||(tier!=="PATTERN_DERIVE"&&tier!=="FULL")||derivePermissionResult(licence.data,tier)==="DISPLAY_ONLY")continue;
+    rows.push({sectionType:r.sectionType,itemId:r.item.id,itemTitle:r.item.title,creatorId:r.item.attribution.creatorId,creatorName:r.item.attribution.creatorName,sourceUrl:r.item.attribution.sourceUrl});
+  }
   return aggregatePatternRows(rows);
 }
 

@@ -13,6 +13,7 @@ import type { FlywheelEventPayload } from "@/domain/flywheel/types";
 import {
   useGalleryFacets,
   useGalleryQuery,
+  type GalleryPageData,
 } from "@/hooks/use-gallery-query";
 import { sectionVisibilityKey, useTelemetry } from "@/hooks/use-telemetry";
 import { parseBrowseParams, serializeBrowseState } from "@/lib/browse/browse-params";
@@ -47,7 +48,10 @@ function toggleValue<T extends string>(list: T[], value: T): T[] {
   return [...list, value];
 }
 
-export function BrowseExplorer() {
+export function BrowseExplorer({ initialPage, initialState }: {
+  initialPage?: GalleryPageData;
+  initialState?: BrowseState;
+} = {}) {
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const router = useRouter();
@@ -66,8 +70,9 @@ export function BrowseExplorer() {
     sort: state.sort,
     page: state.page,
     pageSize: PAGE_SIZE,
-  });
-  const { facets, loading: facetsLoading } = useGalleryFacets();
+  }, initialState && serializeBrowseState(initialState).toString() === serializeBrowseState(state).toString()
+      ? initialPage : undefined);
+  const { facets } = useGalleryFacets();
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const hasActiveFilters = countActiveFilterGroups(state) > 0;
@@ -218,7 +223,7 @@ export function BrowseExplorer() {
     <section
       aria-labelledby="browse-heading"
       data-testid="browse-explorer"
-      className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 pb-24 pt-10 sm:px-6 lg:px-8"
+      className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 pb-24 pt-6 sm:gap-8 sm:px-6 lg:px-8"
     >
       <header className="flex flex-col gap-3">
         <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
@@ -236,26 +241,16 @@ export function BrowseExplorer() {
         </p>
       </header>
 
-      {loading && items.length === 0 ? <BrowseSkeleton /> : null}
-
-      {!loading && error ? (
-        <BrowseError error={error} onRetry={refetch} />
-      ) : null}
-
-      {!loading && !error && total === 0 && !hasActiveFilters && state.q === "" ? (
-        <BrowseEmpty />
-      ) : null}
-
-      {!loading && !error && !(total === 0 && !hasActiveFilters && state.q === "") ? (
-        <>
-          <div className="md:hidden">
+          <div className="flex items-center justify-between gap-2 md:hidden">
+            <div className="min-w-0 flex-1"><label className="sr-only" htmlFor="browse-mobile-search">Search portfolios</label><input id="browse-mobile-search" value={searchDraft} onChange={event=>handleSearchChange(event.target.value)} placeholder="Search portfolios" className="min-h-11 w-full rounded-xl border border-border bg-card px-3 text-sm" /></div>
             <FilterSheet {...controlsProps} />
           </div>
+          <div className="flex items-center justify-between gap-2 text-sm text-muted-foreground md:hidden"><span aria-live="polite">{loading ? "Searching…" : error ? "Results unavailable" : `${total.toLocaleString()} references`}</span>{hasActiveFilters && <button onClick={handleClearAll} className="min-h-11 px-2 text-foreground underline">Clear filters</button>}</div>
 
           {/* Slim sticky search/sort bar — facets render below, in flow. */}
-          <FilterBar {...controlsProps} />
+          <div className="hidden md:contents"><FilterBar {...controlsProps} /></div>
 
-          <FacetGroups
+          <div className="hidden md:block"><FacetGroups
             state={state}
             facets={facets ?? {
               roles: [],
@@ -268,23 +263,14 @@ export function BrowseExplorer() {
             onToggleStyle={handleToggleStyle}
             onToggleQuality={handleToggleQuality}
             onToggleConsent={handleToggleConsent}
-          />
+          /></div>
 
-          {items.length === 0 ? (
-            <BrowseNoResults onClearAll={handleClearAll} />
-          ) : (
-            <ResultsGrid
-              pageItems={items}
-              totalCount={total}
-              page={state.page}
-              totalPages={totalPages}
-              browseState={state}
-              pathname={pathname ?? "/browse"}
-              onPageChange={handlePageChange}
-            />
-          )}
-        </>
-      ) : null}
+      <div aria-busy={loading} aria-label="Portfolio results" className="min-w-0">
+        <p className="sr-only" role="status">{loading ? "Searching portfolios" : error ? "Unable to load results" : `${total.toLocaleString()} references found`}</p>
+        {loading ? <BrowseSkeleton /> : error ? <BrowseError error={error} onRetry={refetch} /> : total === 0 && !hasActiveFilters && state.q === "" ? <BrowseEmpty /> : items.length === 0 ? <BrowseNoResults onClearAll={handleClearAll} /> : (
+          <ResultsGrid pageItems={items} totalCount={total} page={state.page} totalPages={totalPages} browseState={state} pathname={pathname ?? "/browse"} onPageChange={handlePageChange} />
+        )}
+      </div>
     </section>
   );
 }

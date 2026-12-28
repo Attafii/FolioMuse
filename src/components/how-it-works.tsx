@@ -29,16 +29,16 @@ const steps = [
   },
   {
     number: "03",
-    title: "Draft",
+    title: "Save",
     description:
-      "Start your own portfolio draft. The agent helps you structure sections and sharpen your narrative.",
+      "Save useful references on your device and record the ideas you want to explore.",
     icon: PenTool,
   },
   {
     number: "04",
-    title: "Assemble",
+    title: "Create",
     description:
-      "Go from draft to polished portfolio in minutes. The agent assembles, you refine and ship.",
+      "Use the references as inspiration while building your own original portfolio in your preferred tools.",
     icon: Send,
   },
 ];
@@ -76,7 +76,7 @@ export function HowItWorks() {
         id="how-it-works-heading"
         eyebrow="Process"
         title="How FolioMuse works"
-        description="From discovery to a finished portfolio — four simple steps."
+        description="Four steps for researching your own original portfolio."
       />
 
       <motion.div

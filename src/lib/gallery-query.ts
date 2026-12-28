@@ -7,6 +7,7 @@
 // a total count (~30 KB instead of ~1.1 MB at 2k portfolios).
 
 import { z } from "zod";
+import catalogQuarantine from "./catalog-quarantine.json";
 import type { Prisma } from "@/generated/prisma/client";
 
 export const SORT_KEYS = ["newest", "title-asc", "title-desc", "quality"] as const;
@@ -63,13 +64,32 @@ export function parseGalleryQuery(params: URLSearchParams): GalleryQuery {
 
 const insensitive = { mode: "insensitive" } as const;
 
-/** Build the Prisma where clause enforcing the public invariant
- *  (ACCEPTED + non-FLAG) plus every supplied constraint. */
-export function buildGalleryWhere(query: GalleryQuery): Prisma.GalleryItemWhereInput {
-  const where: Prisma.GalleryItemWhereInput = {
+/** A single eligibility guard for all public list, facet, detail and sitemap reads. */
+export function buildPublicGalleryWhere(now = new Date()): Prisma.GalleryItemWhereInput {
+  return {
     status: "ACCEPTED",
-    complianceStatus: { not: "FLAG" },
+    complianceStatus: "PASS",
+    qualityLevel: { in: ["L2", "L3", "L4"] },
+    duplicateOfId: null,
+    // Reviewed exact identities only; preserve immutable historical records for restoration.
+    NOT: catalogQuarantine.map(({ id, sourceUrl }) => ({ id, attribution: { is: { sourceUrl } } })),
+    consent: {
+      is: {
+        tier: { in: ["DISPLAY", "PATTERN_DERIVE", "FULL"] },
+        revokedAt: null,
+        OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
+      },
+    },
+    removalRecords: {
+      // Intake requests are unverified; only an effective/completed removal hides a record.
+      none: { status: { in: ["EFFECTIVE", "COMPLETED"] } },
+    },
   };
+}
+
+/** Build a public query without letting user filters relax eligibility. */
+export function buildGalleryWhere(query: GalleryQuery): Prisma.GalleryItemWhereInput {
+  const where = buildPublicGalleryWhere();
 
   if (query.q) {
     where.OR = [
@@ -91,10 +111,10 @@ export function buildGalleryWhere(query: GalleryQuery): Prisma.GalleryItemWhereI
     where.stackTags = { hasSome: query.stack };
   }
   if (query.quality?.length) {
-    where.qualityLevel = { in: query.quality };
+    where.AND = [{ qualityLevel: { in: query.quality } }];
   }
   if (query.consent?.length) {
-    where.consent = { tier: { in: query.consent } };
+    where.AND = [...(Array.isArray(where.AND) ? where.AND : []), { consent: { is: { tier: { in: query.consent } } } }];
   }
   if (query.ids?.length) {
     where.id = { in: query.ids };
@@ -117,19 +137,21 @@ export function buildGalleryWhere(query: GalleryQuery): Prisma.GalleryItemWhereI
 export function buildGalleryOrderBy(query: GalleryQuery): Prisma.GalleryItemOrderByWithRelationInput[] {
   switch (query.sort) {
     case "title-asc":
-      return [{ title: "asc" }];
+      return [{ title: "asc" }, { id: "asc" }];
     case "title-desc":
-      return [{ title: "desc" }];
+      return [{ title: "desc" }, { id: "asc" }];
     case "quality":
       return [
         { qualityLevel: { sort: "desc", nulls: "last" } },
         { reviewedAt: { sort: "desc", nulls: "last" } },
+        { id: "asc" },
       ];
     case "newest":
     default:
       return [
         { reviewedAt: { sort: "desc", nulls: "last" } },
         { createdAt: "desc" },
+        { id: "asc" },
       ];
   }
 }

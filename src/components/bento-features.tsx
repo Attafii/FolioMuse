@@ -17,22 +17,22 @@ const features = [
   {
     title: "Curated Gallery",
     description:
-      "Real portfolios from real professionals. Every entry is reviewed, scored, and attributed — no fake data, no clones.",
+      "Browse attributed portfolio references with recorded editorial curation. Use source links to explore the original work.",
     icon: Eye,
     className: "md:col-span-2 md:row-span-2",
     large: true,
   },
   {
-    title: "AI-Powered Feedback",
+    title: "Reference Guidance",
     description:
-      "The FolioMuse agent analyzes patterns across 3+ portfolios to sharpen your own draft — never copying, always synthesizing.",
+      "Find relevant portfolio examples and explore eligible aggregated patterns through read-only MCP tools.",
     icon: Lightbulb,
     className: "md:col-span-1",
   },
   {
     title: "Smart Discovery",
     description:
-      "Filter by role, style, or stack. Find portfolios that match your craft and aesthetic in seconds.",
+      "Search by role, style, or technology. Discover references relevant to your work.",
     icon: Search,
     className: "md:col-span-1",
   },
@@ -46,14 +46,14 @@ const features = [
   {
     title: "Design Intelligence",
     description:
-      "Section patterns, layout strategies, and structural insights extracted from the best portfolios.",
+      "Explore available section examples and eligible aggregated design patterns.",
     icon: Palette,
     className: "md:col-span-1",
   },
   {
-    title: "Instant Assembly",
+    title: "Save References",
     description:
-      "Go from inspiration to a finished portfolio draft in minutes, not weeks. The agent assembles, you refine.",
+      "Keep device-local favorites while you research and develop your own portfolio.",
     icon: Zap,
     className: "md:col-span-1",
   },
@@ -91,8 +91,8 @@ export function BentoFeatures() {
       <SectionHeader
         id="bento-features-heading"
         eyebrow="Why FolioMuse"
-        title="Everything you need to build a standout portfolio"
-        description="From discovery to assembly — one platform, zero cloning."
+        title="Tools for your portfolio research"
+        description="Discover, study and save examples without copying another creator’s work."
       />
 
       <motion.div
@@ -141,7 +141,7 @@ export function BentoFeatures() {
                     ))}
                   </div>
                   <span className="font-mono text-xs text-muted-foreground">
-                    50+ portfolios reviewed
+                    Explore by profession
                   </span>
                 </div>
               )}

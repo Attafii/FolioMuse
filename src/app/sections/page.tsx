@@ -4,6 +4,9 @@ import { SectionGuideBrowser } from "@/components/sections/section-guide-browser
 import { SectionHeader } from "@/components/section-header";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/sections" },
+  openGraph: { title: "Section Intelligence | FolioMuse", description: "Explore practical portfolio section guidance, examples and prompts.", url: "/sections", images: ["/api/og"] },
+  twitter: { card: "summary_large_image", title: "Section Intelligence | FolioMuse", description: "Explore practical portfolio section guidance, examples and prompts.", images: ["/api/og"] },
   title: "Section Intelligence — FolioMuse",
   description:
     "Best practices, AI prompts, and examples for building effective portfolio sections. Hero, about, projects, contact, and more.",
