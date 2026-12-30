@@ -12,6 +12,7 @@ import Link from "next/link";
 const footerLinks = {
   product: [
     { label: "Gallery", href: "/browse" },
+    { label: "Discovery links", href: "/discover" },
     { label: "Random portfolio", href: "/random" },
     { label: "Liked", href: "/liked" },
     { label: "Design system", href: "/design" },

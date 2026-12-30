@@ -4,7 +4,7 @@ import React, { useState } from "react"
 import { motion } from "framer-motion"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { BookOpen, Compass, Heart, Layers, LucideIcon, Sparkles } from "lucide-react"
+import { BookOpen, Compass, ExternalLink, Heart, Layers, LucideIcon, Sparkles } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 /**
@@ -31,6 +31,7 @@ interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { name: "Home", url: "/", icon: Sparkles },
   { name: "Browse", url: "/browse", icon: Compass },
+  { name: "Discover", url: "/discover", icon: ExternalLink },
   { name: "Sections", url: "/sections", icon: Layers },
   { name: "Docs", url: "/docs", icon: BookOpen },
   { name: "Liked", url: "/liked", icon: Heart },
@@ -64,7 +65,7 @@ export function NavBar({ items = NAV_ITEMS, className, rightSlot }: NavBarProps)
     >
       <nav
         aria-label="Primary"
-        className="pointer-events-auto flex items-center gap-1 bg-background/70 border border-border/80 backdrop-blur-xl py-1.5 px-1.5 rounded-full shadow-lg shadow-black/10 dark:shadow-black/40"
+        className="pointer-events-auto flex items-center gap-0 sm:gap-1 bg-background/70 border border-border/80 backdrop-blur-xl py-1.5 px-1.5 rounded-full shadow-lg shadow-black/10 dark:shadow-black/40"
       >
         {items.map((item) => {
           const Icon = item.icon
@@ -77,7 +78,7 @@ export function NavBar({ items = NAV_ITEMS, className, rightSlot }: NavBarProps)
               onClick={() => setClicked(item.name)}
               aria-current={isActive ? "page" : undefined}
               className={cn(
-                "relative cursor-pointer text-sm font-medium px-4 py-2 rounded-full transition-colors select-none",
+                "relative flex min-h-11 min-w-10 min-[360px]:min-w-11 items-center justify-center cursor-pointer text-sm font-medium px-2 sm:px-4 py-2 rounded-full transition-colors select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                 "text-muted-foreground hover:text-foreground",
                 isActive && "text-primary",
               )}
