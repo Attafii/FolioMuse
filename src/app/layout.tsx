@@ -72,39 +72,6 @@ export default function RootLayout({
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "WebSite",
-              name: "FolioMuse",
-              url: SITE_URL,
-              description: SITE_DESCRIPTION,
-              potentialAction: {
-                "@type": "SearchAction",
-                target: SITE_URL + "/browse?q={search_term_string}",
-                "query-input": "required name=search_term_string",
-              },
-              sameAs: [
-                "https://github.com/Attafii/FolioMuse",
-              ],
-            }),
-          }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "Organization",
-              name: "FolioMuse",
-              url: SITE_URL,
-              logo: SITE_URL + "/icon.svg",
-              description: SITE_DESCRIPTION,
-            }),
-          }}
-        />
       </head>
       <body className="min-h-full flex flex-col">
         <Providers>

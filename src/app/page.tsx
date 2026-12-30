@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { SITE_TITLE, SITE_DESCRIPTION } from "@/lib/public-site";
+import { homeStructuredData, safeStructuredData } from "@/lib/public-seo";
+import { PortfolioResearchGuide } from "@/components/portfolio-research-guide";
 
 import { BentoFeatures } from "@/components/bento-features";
 import { EditorialCollections } from "@/components/editorial-collections";
@@ -23,7 +25,9 @@ export const metadata: Metadata = {
   title: { absolute: SITE_TITLE },
   description: SITE_DESCRIPTION,
   alternates: { canonical: "/" },
-  openGraph: { title: SITE_TITLE, description: SITE_DESCRIPTION, url: "/", type: "website", images: [{ url: "/api/og", width: 1200, height: 630 }] },
+  // Public URL-prefix ownership proof for the exact FolioMuse site.
+  verification: { google: "lmWaGzrnHf8s2LzmRZqsabPplUn5Z7hIRJUrgqhRTRo" },
+  openGraph: { title: SITE_TITLE, description: SITE_DESCRIPTION, siteName: "FolioMuse", url: "/", type: "website", images: [{ url: "/api/og", width: 1200, height: 630, alt: "FolioMuse portfolio inspiration gallery" }] },
   twitter: { card: "summary_large_image", title: SITE_TITLE, description: SITE_DESCRIPTION, images: ["/api/og"] },
 };
 
@@ -54,6 +58,7 @@ export default async function HomePage() {
   const [{ founder, daily, utcDate }, initialGallery] = await Promise.all([loadFeaturedGallery(), loadPublicGalleryPage({ q: "", sort: "quality", page: 1, pageSize: 6 }).catch(() => undefined)]);
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeStructuredData(homeStructuredData()) }} />
       <main
         id="main-content"
         className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 pb-24 pt-3 sm:gap-10 sm:pt-6 sm:px-6 lg:px-8"
@@ -94,6 +99,7 @@ export default async function HomePage() {
 
         {/* ── 10. MCP example (agent conversation demo) ──────────────────── */}
         <McpExample />
+        <PortfolioResearchGuide />
 
         {/* ── 11. Newsletter ─────────────────────────────────────────────── */}
         <section

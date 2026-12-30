@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 
-import { SectionHeader } from "@/components/section-header";
+import Link from "next/link";
 import { mcpProductionReady } from "@/lib/public-mcp-quota";
 import { SITE_URL } from "@/lib/public-site";
 
 export const metadata: Metadata = {
-  title: "MCP Server — FolioMuse",
+  title: "Portfolio MCP Server and Connection Guide",
+  alternates: { canonical: "/mcp" },
+  openGraph: { title: "Portfolio MCP Server | FolioMuse", siteName: "FolioMuse", description: "Connect a compatible AI client to read-only portfolio search and attributed references.", url: "/mcp", images: [{ url: "/api/og", width: 1200, height: 630, alt: "FolioMuse portfolio inspiration gallery" }] },
+  twitter: { card: "summary_large_image", title: "Portfolio MCP Server | FolioMuse", description: "Connect compatible AI clients to read-only portfolio discovery tools.", images: ["/api/og"] },
   description:
     "Read-only portfolio discovery through Model Context Protocol, with setup instructions for supported AI clients.",
 };
@@ -14,12 +17,12 @@ export const dynamic="force-dynamic";
 export default function McpPage() {
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-col gap-8 px-4 py-12 sm:px-6 lg:px-8">
-      <SectionHeader
-        id="mcp-heading"
-        eyebrow="MCP Server"
-        title="Connect AI tools"
-        description="Connect compatible AI clients to FolioMuse’s read-only portfolio discovery tools."
-      />
+      <header className="space-y-3">
+        <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">MCP Server</p>
+        <h1 id="mcp-heading" className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">FolioMuse MCP: connect your AI tools</h1>
+        <p className="max-w-[65ch] leading-relaxed text-muted-foreground">The Model Context Protocol (MCP) lets compatible AI clients search FolioMuse&apos;s eligible portfolio references, read attribution, request aggregated patterns and match roles. The endpoint is read-only and cannot edit, export or publish a portfolio.</p>
+        <Link href="/browse" className="inline-block text-sm font-medium text-primary underline">Browse curated portfolios</Link>
+      </header>
 
       {!mcpProductionReady()&&<p role="status" className="rounded-lg border border-border bg-muted p-4 text-sm">Public MCP access is staged for launch. The connection guide is available now; the endpoint requires deployed abuse protection before it accepts public requests.</p>}
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -80,7 +83,7 @@ export default function McpPage() {
         <div>
           <h2 id="connect-client" className="font-display text-2xl font-semibold">Connect your AI client</h2>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            Use the canonical HTTPS endpoint after the reviewed deployment is live. These instructions follow each client’s published MCP setup; compatibility depends on your client version, account and workspace policies. The reference SDK has been tested locally with fixtures, not every client or live deployment.
+            Use the canonical HTTPS endpoint when public access is enabled. These instructions follow each client’s published MCP setup; compatibility depends on your client version, account and workspace policies. The reference SDK has passed fixture tests and bounded live calls; not every client has been independently tested.
           </p>
         </div>
         {[
@@ -163,11 +166,11 @@ await client.close();`}
           </li>
           <li className="flex items-start gap-2">
             <span className="mt-1 h-1.5 w-1.5 rounded-full bg-primary" />
-            Only aggregated patterns across N ≥ 3 items (R2)
+            Aggregated patterns need at least three eligible items and two creators (R2 evidence floor)
           </li>
           <li className="flex items-start gap-2">
             <span className="mt-1 h-1.5 w-1.5 rounded-full bg-primary" />
-            Only user-authored or pattern-synthesized content (R5)
+            No automated edits or publication; use your own content in your editor (R5)
           </li>
         </ul>
       </div>

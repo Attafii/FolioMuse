@@ -4,7 +4,7 @@ import { listPublicSitemapEntries } from "@/persistence/gallery-repository-prism
 
 export const dynamic = "force-dynamic";
 
-const staticPaths = ["/", "/browse", "/docs", "/sections"];
+const staticPaths = ["/", "/browse", "/docs", "/sections", "/mcp"];
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages: MetadataRoute.Sitemap = staticPaths.map((path) => ({
     url: SITE_URL + path,

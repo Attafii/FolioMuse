@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { SITE_URL } from "@/lib/public-site";
+import { safeStructuredData, websiteId } from "@/lib/public-seo";
 
 import { loadPortfolioDetail } from "@/lib/load-portfolio-detail";
 import { PortfolioDetailView } from "@/components/portfolio-detail/portfolio-detail-view";
@@ -39,17 +40,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 
   const canonical = "/gallery/" + encodeURIComponent(id);
+  const title = /portfolio/i.test(detail.title) ? `${detail.title} - ${detail.creatorRole}` : `${detail.title} - ${detail.creatorRole} portfolio`;
+  const tags = [...new Set([...detail.styleTags.slice(0, 2), ...detail.stackTags.slice(0, 2)])].filter(Boolean).join(", ");
+  const description = `Portfolio reference by ${detail.attribution.creatorName} (${detail.creatorRole}).${tags ? ` Recorded tags: ${tags}.` : ""} Explore its attribution and original website on FolioMuse.`;
   return {
-    title: detail.title,
+    title,
     alternates: { canonical },
-    description: `Portfolio reference by ${detail.attribution.creatorName} - ${detail.creatorRole}.`,
+    description,
     robots: { index: true, follow: true },
     openGraph: {
       type: "website",
       url: canonical,
       siteName: "FolioMuse",
-      title: detail.title,
-      description: `Portfolio by ${detail.attribution.creatorName} — ${detail.creatorRole}`,
+      title,
+      description,
       images: [
         {
           url: `/api/og?${ogParams.toString()}`,
@@ -61,8 +65,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
     twitter: {
       card: "summary_large_image",
-      title: detail.title,
-      description: `Portfolio by ${detail.attribution.creatorName} — ${detail.creatorRole}`,
+      title,
+      description,
       images: [`/api/og?${ogParams.toString()}`],
     },
   };
@@ -88,12 +92,12 @@ export default async function PortfolioDetailPage({ params }: Props) {
     name: detail.title,
     description: "Portfolio reference by " + detail.attribution.creatorName + ", " + detail.creatorRole,
     url: SITE_URL + "/gallery/" + encodeURIComponent(id),
-    isPartOf: { "@type": "WebSite", name: "FolioMuse", url: SITE_URL },
+    isPartOf: { "@id": websiteId },
     about: { "@type": "Thing", name: detail.title, url: detail.attribution.sourceUrl },
   };
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeStructuredData(schema) }} />
       <div className="mx-auto w-full max-w-6xl px-4 pt-8 sm:px-6 lg:px-8">
         <Breadcrumbs items={breadcrumbItems} />
       </div>

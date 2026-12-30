@@ -17,11 +17,11 @@ import { DocsSidebar, type DocNavItem } from "@/components/docs-sidebar";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/docs" },
-  openGraph: { title: "Documentation | FolioMuse", description: "Learn how the FolioMuse gallery, originality rules and tools work.", url: "/docs", images: ["/api/og"] },
+  openGraph: { siteName: "FolioMuse", title: "Documentation | FolioMuse", description: "Learn how the FolioMuse gallery, originality rules and tools work.", url: "/docs", images: [{ url: "/api/og", width: 1200, height: 630, alt: "FolioMuse portfolio inspiration gallery" }] },
   twitter: { card: "summary_large_image", title: "Documentation | FolioMuse", description: "Learn how the FolioMuse gallery, originality rules and tools work.", images: ["/api/og"] },
   title: "Documentation",
   description:
-    "Complete documentation for FolioMuse: introduction, how it works, the gallery, MCP agent, originality rules, API reference, and more.",
+    "Learn how FolioMuse portfolio discovery works: curated gallery eligibility, attribution, originality, section guides, read-only MCP tools and public API.",
 };
 
 /**
@@ -232,10 +232,10 @@ export default function DocsPage() {
           </h1>
           <p className="max-w-[65ch] text-lg leading-relaxed text-muted-foreground">
             Everything you need to know about building a portfolio that is
-            genuinely your own — informed by real examples, sharpened by AI
-            references, curated design patterns and read-only MCP tools.
+            genuinely your own, informed by attributed references, curated design
+            patterns and read-only MCP tools.
           </p>
-          <p className="max-w-[65ch] rounded-lg border border-border bg-muted p-3 text-sm text-muted-foreground">Free gallery browsing and local saves are the public beta. External AI, private accounts, subscriptions and public MCP access require separate production readiness checks. See the <Link href="/mcp" className="text-primary underline">MCP connection status</Link> and <Link href="/pricing" className="text-primary underline">membership roadmap</Link> for current availability.</p>
+          <p className="max-w-[65ch] rounded-lg border border-border bg-muted p-3 text-sm text-muted-foreground">Free gallery browsing and local saves are available in the public beta. Local catalog matching does not call an external provider. Optional external AI guidance is separately disclosed when available; private accounts and paid plans remain separately gated. See the <Link href="/mcp" className="text-primary underline">MCP connection status</Link> and <Link href="/pricing" className="text-primary underline">membership roadmap</Link> for current availability.</p>
           <div className="flex gap-3">
             <Link
               href="/browse"
@@ -263,7 +263,7 @@ export default function DocsPage() {
               <div className="flex flex-col gap-3">
                 <H2 id="what-is-foliomuse">What is FolioMuse?</H2>
                 <P>
-                  FolioMuse is a portfolio-building product that helps individual
+                  FolioMuse is a portfolio inspiration product that helps individual
                   creators and professionals build a portfolio that is genuinely
                   their own. It is <strong>not</strong> a template marketplace, a
                   cloning service, or a general-purpose website builder.
@@ -286,12 +286,12 @@ export default function DocsPage() {
                     {
                       icon: <Lightbulb className="h-5 w-5" />,
                       title: "Section Intelligence",
-                      desc: "AI-powered analysis scoped to individual portfolio sections — hero, projects, case studies, about, contact. Feedback is grounded in patterns across 3+ examples, never a single source.",
+                      desc: "Practical section guides, prompts and eligible aggregated design patterns for hero, projects, case studies, about and contact. Pattern results require at least three eligible examples and two creators.",
                     },
                     {
                       icon: <Bot className="h-5 w-5" />,
                       title: "MCP Agent",
-                      desc: "An AI assistant that helps you build, edit, and refine your portfolio through natural-language conversation. It only writes content you authored or synthesized guidance.",
+                      desc: "A read-only Model Context Protocol endpoint for compatible clients to search attributed references, request safe metadata and eligible patterns, and match role summaries. It does not edit or publish portfolios.",
                     },
                   ].map((pillar) => (
                     <div
@@ -338,7 +338,7 @@ export default function DocsPage() {
                     </p>
                     <P>
                       Users who prefer conversational tooling. Describe intent
-                      and have the agent apply changes using your own content.
+                      and use read-only references while editing your own content in your preferred tools.
                     </P>
                   </div>
                 </div>
@@ -348,10 +348,10 @@ export default function DocsPage() {
                 <H3 id="differentiation">What makes FolioMuse different?</H3>
                 <div className="flex flex-col gap-2">
                   {[
-                    "Generic AI tools produce generic output. FolioMuse produces feedback grounded in real, attributed examples.",
-                    "Portfolio templates produce identical-looking sites. FolioMuse helps you understand why a layout works, then build your own.",
-                    "Other tools let you copy. FolioMuse enforces originality through 8 binding rules (R1-R8) and a compliance gate.",
-                    "Section-level intelligence gives feedback on specific parts of your portfolio, not vague whole-site advice.",
+                    "FolioMuse offers real, attributed references and eligible aggregated patterns instead of copying another creator's work.",
+                    "Study how other portfolios are structured, then choose what works for your own projects.",
+                    "FolioMuse uses originality rules (R1-R8) and a compliance gate for curated examples.",
+                    "Section guides focus on specific parts of a portfolio, such as project narratives, introductions and contact routes.",
                   ].map((item, i) => (
                     <div key={i} className="flex gap-3 rounded-lg border border-border bg-card p-4">
                       <span className="font-mono text-sm font-bold text-primary">
@@ -404,10 +404,10 @@ export default function DocsPage() {
                     step: "03",
                     id: "draft",
                     title: "Draft your portfolio",
-                    desc: "Start your own portfolio draft. The MCP agent helps you structure sections and sharpen your narrative based on patterns across 3+ examples. You write; the agent refines.",
+                    desc: "Start your own portfolio draft in your preferred editor. Use the section guides and eligible aggregated MCP references to compare approaches, then write your own narrative.",
                     details: [
-                      "The agent never writes content from scratch — it improves your existing draft.",
-                      "Suggestions are synthesized from aggregated patterns, never copied from a single portfolio.",
+                      "The MCP server returns read-only references and does not modify your draft.",
+                      "Use eligible aggregated patterns as inspiration, not as permission to copy.",
                       "Use your own editor and track any changes you decide to make. FolioMuse does not currently provide an edit history.",
                     ],
                   },
@@ -603,6 +603,7 @@ export default function DocsPage() {
                 </div>
               </div>
 
+              <P>The separate <Link href="/discover" className="text-primary underline">Discovery link directory</Link> lists checked external URLs only. Discovery links are not curated or rated, and are excluded from AI and MCP recommendations.</P>
               <div className="flex flex-col gap-3">
                 <H2 id="attribution">Attribution</H2>
                 <P>
@@ -687,15 +688,11 @@ export default function DocsPage() {
               <div className="flex flex-col gap-3">
                 <H2 id="agent-overview">MCP Agent overview</H2>
                 <P>
-                  The FolioMuse MCP agent is an AI assistant that helps you build,
-                  edit, and refine your portfolio through natural-language
-                  conversation. It connects via the Model Context Protocol (MCP).
+                  FolioMuse exposes read-only portfolio discovery through the Model
+                  Context Protocol (MCP) for compatible AI clients. See the <Link href="/mcp" className="text-primary underline">connection guide</Link> for current access and tools.
                 </P>
                 <P>
-                  The agent is <strong>not</strong> a chatbot that generates generic
-                  content. It&rsquo;s a specialized tool that understands portfolio
-                  structure, analyzes patterns across real examples, and helps you
-                  improve your own work.
+                  The endpoint does not generate a portfolio, edit files, or send material to an external AI provider. Your chosen client may interpret the returned metadata and patterns under its own policies.
                 </P>
               </div>
 
@@ -703,13 +700,13 @@ export default function DocsPage() {
                 <H3 id="agent-how">How the agent works</H3>
                 <ol className="flex flex-col gap-3 pl-5">
                   <li className="list-decimal text-sm text-muted-foreground">
-                    <strong className="text-foreground">Pattern analysis:</strong> the agent analyzes patterns across multiple gallery examples (minimum 3) to understand what works in your field.
+                    <strong className="text-foreground">Pattern analysis:</strong> eligible aggregated pattern references require at least three gallery items and two creators.
                   </li>
                   <li className="list-decimal text-sm text-muted-foreground">
-                    <strong className="text-foreground">Feedback generation:</strong> based on those patterns, it gives you structural and content feedback scoped to specific sections.
+                    <strong className="text-foreground">Feedback generation:</strong> your client may use eligible reference metadata and patterns to guide your own analysis.
                   </li>
                   <li className="list-decimal text-sm text-muted-foreground">
-                    <strong className="text-foreground">Content refinement:</strong> it helps you refine your own draft — reordering, tightening, sharpening — never writing from scratch.
+                    <strong className="text-foreground">Content refinement:</strong> you decide how to apply the references in your own editor; FolioMuse does not modify your draft.
                   </li>
                   <li className="list-decimal text-sm text-muted-foreground">
                     <strong className="text-foreground">Human control:</strong> the read-only MCP tools return references and metadata. You edit and publish in your own tools.
@@ -718,7 +715,8 @@ export default function DocsPage() {
               </div>
 
               <div className="flex flex-col gap-3">
-                <H3 id="agent-example">Example conversation</H3>
+                <H3 id="agent-example">Illustrative AI-client conversation</H3>
+                <P>This is an illustrative scenario, not a claim of live output from the read-only MCP server.</P>
                 <div className="flex flex-col gap-4 rounded-xl border border-border bg-muted/30 p-6">
                   <div className="flex flex-col gap-4">
                     <div className="flex flex-col gap-1.5">
@@ -733,7 +731,7 @@ export default function DocsPage() {
                     </div>
                     <div className="flex flex-col gap-1.5">
                       <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                        FolioMuse agent
+                        AI client (illustrative)
                       </span>
                       <div className="max-w-[85%] rounded-2xl border border-border bg-card px-4 py-3 text-sm text-card-foreground">
                         <p>
@@ -768,7 +766,7 @@ export default function DocsPage() {
                   {[
                     { rule: "R2", title: "Synthesis, not sourcing", desc: "Suggestions derive from patterns aggregated across N ≥ 3 items, never a single source verbatim." },
                     { rule: "R3", title: "Attribution travels", desc: "Attribution is always retrievable and displayed alongside any referenced content." },
-                    { rule: "R5", title: "User content only", desc: "The agent only writes content you authored or synthesized guidance — never gallery copy." },
+                    { rule: "R5", title: "User content only", desc: "The current tools are read-only; work with your own authored material or synthesized guidance — never gallery copy." },
                     { rule: "R6", title: "AI disclosure", desc: "AI disclosure is a policy requirement for future editing features. No editing history is currently available." },
                     { rule: "R7", title: "Inspect & reject", desc: "You can see why a suggestion was made and reject it without side effects." },
                   ].map((item) => (
@@ -786,7 +784,7 @@ export default function DocsPage() {
               <div className="flex flex-col gap-3">
                 <H3 id="agent-tools">Available tools</H3>
                 <P>
-                  The MCP agent exposes these tools (all respect safe projection
+                  The MCP server exposes these tools (all respect safe projection
                   rules — no full-content fetch):
                 </P>
                 <div className="flex flex-col gap-2">
@@ -852,14 +850,14 @@ export default function DocsPage() {
                     id: "rule-r5",
                     rule: "R5",
                     title: "Agent writes only user-owned content",
-                    desc: "The MCP agent may only write content that is either authored/dictated by the user or synthesized guidance derived per R2. It must never copy gallery item content directly.",
+                    desc: "Any future editing feature must be restricted to user-authored material or synthesized guidance derived per R2. The current read-only MCP endpoint cannot write portfolio content.",
                     detail: "This is the core anti-cloning rule for the agent. All agent output must be traceable to the user's own inputs plus synthesized guidance.",
                   },
                   {
                     id: "rule-r6",
                     rule: "R6",
                     title: "Disclosure of AI authorship",
-                    desc: "Any content inserted or modified by the MCP agent must be marked as such in the portfolio's edit/version history, distinguishable from manually-typed user content.",
+                    desc: "Any future editing feature must disclose AI-authored changes; no edit/version history is currently provided by the read-only MCP server.",
                     detail: "This ensures transparency and allows users to see exactly what the agent changed.",
                   },
                   {

@@ -220,16 +220,16 @@ export function SearchHero() {
       {/* Site-wide backdrop (grid + shader aurora) is mounted in layout —
           this hero just centers over it like the reference designs. */}
       <div className="mx-auto flex max-w-3xl flex-col items-center gap-3 text-center">
-        <p className="rounded-full border border-border/60 bg-card/50 px-4 py-2 font-mono text-xs text-muted-foreground">Real portfolio references · Editorial curation</p>
+        <p className="rounded-full border border-border/60 bg-card/50 px-4 py-2 font-mono text-xs text-muted-foreground">Portfolio inspiration · Editorial curation</p>
         <h1
           id="masthead-heading"
           className="font-display text-3xl font-semibold tracking-tighter sm:text-5xl lg:text-6xl"
         >
-          Build a portfolio that is{" "}
-          <span className="text-gradient">genuinely your own.</span>
+          FolioMuse: portfolio inspiration{" "}
+          <span className="text-gradient">for work that is your own.</span>
         </h1>
         <p className="max-w-[65ch] text-base leading-relaxed sm:text-lg text-muted-foreground">
-          Discover real portfolios by role, style or technology, then develop your own original direction.
+          Explore real portfolio references for designers and developers by role, style or technology. Study the ideas, then create your own original work.
         </p>
         {facets ? (
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-sm text-muted-foreground">

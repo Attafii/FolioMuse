@@ -1,26 +1,26 @@
 import type { Metadata } from "next";
 
 import { SectionGuideBrowser } from "@/components/sections/section-guide-browser";
-import { SectionHeader } from "@/components/section-header";
+import Link from "next/link";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/sections" },
-  openGraph: { title: "Section Intelligence | FolioMuse", description: "Explore practical portfolio section guidance, examples and prompts.", url: "/sections", images: ["/api/og"] },
+  openGraph: { siteName: "FolioMuse", title: "Section Intelligence | FolioMuse", description: "Explore practical portfolio section guidance, examples and prompts.", url: "/sections", images: [{ url: "/api/og", width: 1200, height: 630, alt: "FolioMuse portfolio inspiration gallery" }] },
   twitter: { card: "summary_large_image", title: "Section Intelligence | FolioMuse", description: "Explore practical portfolio section guidance, examples and prompts.", images: ["/api/og"] },
-  title: "Section Intelligence — FolioMuse",
+  title: "Portfolio Section Guides and Examples",
   description:
-    "Best practices, AI prompts, and examples for building effective portfolio sections. Hero, about, projects, contact, and more.",
+    "Explore practical portfolio section guides for hero, about, projects, case studies and contact, with prompts for original work.",
 };
 
 export default function SectionsPage() {
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-12 sm:px-6 lg:px-8">
-      <SectionHeader
-        id="sections-heading"
-        eyebrow="Section Intelligence"
-        title="Build sections that work"
-        description="Best practices, ready-to-use AI prompts, and pro tips for every portfolio section. Copy a prompt, paste it into the Builder, and let AI do the rest."
-      />
+      <header className="space-y-3">
+        <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">Section Intelligence</p>
+        <h1 id="sections-heading" className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">Portfolio section guides</h1>
+        <p className="max-w-[65ch] leading-relaxed text-muted-foreground">Study practical guidance and starter prompts for hero, about, project, case study and contact sections. Use the prompts with your own content in your preferred tools; FolioMuse does not automatically generate or publish your site.</p>
+        <Link href="/browse" className="inline-block text-sm font-medium text-primary underline">Explore attributed portfolio examples</Link>
+      </header>
       <SectionGuideBrowser />
     </main>
   );
