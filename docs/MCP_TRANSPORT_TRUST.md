@@ -6,7 +6,7 @@ The official @modelcontextprotocol/sdk v1.30.0 server now serves both stdio and 
 - Error messages are deterministic without raw DB/provider stack or values. SDK fixture client tests negotiate initialize, list and call actual shared schemas, reject invalid limit before DB, and refuse invalid host/origin, oversized and batch requests. No live provider/database interaction.
 - Existing process-local HTTP throttle is only a first-line bounded memory safeguard, not durable across replicas. Public launch requires durable edge/ingress quota, timeout and concurrency budget plus abuse monitoring; no claims of production readiness before it.
 
-Chat separately requires explicit external AI opt-in (default false), validated search/advice intent, durable global attempt cap and account-level provider spend limit. Section Analyzer and Foliobot disclose external OpenRouter transmission if enabled and warn against confidential content. No provider call without consent and successful durable reservation.
+Chat separately requires explicit external AI opt-in (default false), validated search/advice intent, durable global attempt cap and account-level provider spend limit. Section Analyzer and Foliobot disclose external OpenRouter transfer beside explicit submission and warn against personal/confidential content. Only the submitted latest question or section is allowed for free-only general guidance; no browsing/history is sent. No provider call without consent and successful durable reservation.
 
 
 ### Latest beta gate (supersedes process-local-only status)

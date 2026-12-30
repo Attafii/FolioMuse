@@ -28,8 +28,21 @@ export function parseDailyCap(raw:string|undefined):number|null{
   const n=Number(raw);return Number.isSafeInteger(n)&&n>=1&&n<=500?n:null;
 }
 const ProviderResponse=z.object({choices:z.array(z.object({message:z.object({content:z.string().trim().min(1).max(4000)})})).min(1).max(4)});
+// Public beta permits only explicit free model IDs; an unset or paid model remains disabled.
+export function isFreeChatModel(model:string|undefined):boolean{
+  return Boolean(model&&(model==="openrouter/free"||/^[\w.-]+\/[\w.-]+:free$/.test(model)));
+}
+/** Reject common credential and contact patterns; this is not a comprehensive PII detector. */
+export function containsSensitiveChatText(text:string):boolean{
+  return /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i.test(text)||
+    /(?:\+?\d[\s().-]*){8,}/.test(text)||
+    /-----BEGIN [A-Z ]*PRIVATE KEY-----|\b(?:sk-[\w-]{12,}|gh[pousr]_[\w-]{16,}|Bearer\s+[\w.-]{8,})\b/i.test(text)||
+    /\b(?:api[_ -]?key|password|secret|token|DATABASE_URL)\s*[:=]\s*[^\s<]{4,}/i.test(text);
+}
 export async function providerReply(options:{allowProvider:boolean;apiKey?:string;model?:string;dailyCap:number|null;reserve:(cap:number)=>Promise<boolean>;messages:ChatMessage[];fetcher?:typeof fetch}):Promise<string|null>{
-  if(!options.allowProvider||!options.apiKey||!options.model||!options.dailyCap)return null;
+  const latest=options.messages.at(-1);
+  if(!options.allowProvider||!options.apiKey||!isFreeChatModel(options.model)||!options.dailyCap||
+    latest?.role!=="user"||containsSensitiveChatText(latest.content))return null;
   try{
     if(!await options.reserve(options.dailyCap))return null;
     const response=await (options.fetcher??fetch)("https://openrouter.ai/api/v1/chat/completions",{
@@ -37,7 +50,7 @@ export async function providerReply(options:{allowProvider:boolean;apiKey?:strin
       signal:AbortSignal.timeout(10_000),
       body:JSON.stringify({model:options.model,messages:[
         {role:"system",content:"Give concise general, original portfolio-building guidance. Never invent gallery results, ownership, ratings or links; do not clone content. Do not claim you searched. Do not emit tool calls or markup."},
-        ...options.messages],max_tokens:512,temperature:0.4})
+        latest],max_tokens:512,temperature:0.4,provider:{allow_fallbacks:false,data_collection:"deny",zdr:true,max_price:{prompt:0,completion:0,request:0}}})
     });
     if(!response.ok)return null;
     const result=ProviderResponse.safeParse(await readBoundedJSON(response,MAX_RESPONSE));

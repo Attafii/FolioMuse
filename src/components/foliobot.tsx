@@ -55,7 +55,6 @@ export function Foliobot() {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
-  const [allowProvider, setAllowProvider] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const messagesRef = useRef<HTMLDivElement>(null);
   const launcherRef = useRef<HTMLButtonElement>(null);
@@ -103,15 +102,14 @@ export function Foliobot() {
         body: JSON.stringify({
           messages: recentChatHistory(messages, userMessage.content),
           intent: /^(?:how|what|why|review|analy[sz]e)\b/i.test(userMessage.content) ? "advice" : "search",
-          allowProvider,
+          allowProvider: true,
         }),
       });
 
-      if (!response.ok) {
+      const data = await response.json();
+      if (!response.ok && typeof data.content !== "string") {
         throw new Error("Chat request was not accepted. Please try again shortly.");
       }
-
-      const data = await response.json();
 
       const assistantMessage: Message = {
         id: `assistant-${Date.now()}`,
@@ -134,7 +132,7 @@ export function Foliobot() {
     } finally {
       setIsLoading(false);
     }
-  }, [messages, isLoading, allowProvider]);
+  }, [messages, isLoading]);
 
   const handleSubmit = useCallback(
     (e: React.FormEvent) => {
@@ -184,7 +182,7 @@ export function Foliobot() {
                 Foliobot
               </h2>
               <p className="font-mono text-[10px] text-muted-foreground">
-                Gallery search · AI optional
+                Gallery search · AI guidance
               </p>
             </div>
             <button ref={closeRef} type="button" onClick={closeChat} aria-label="Close chat"
@@ -206,7 +204,7 @@ export function Foliobot() {
                   </h3>
                   <p className="mt-1 text-sm text-muted-foreground">
                     Find attributed portfolio references and explore original ideas.
-                    Try a gallery search or enable optional external AI.
+                    Try a gallery search or ask for general portfolio advice.
                   </p>
                 </div>
                 <div className="flex w-full flex-col gap-2">
@@ -214,7 +212,7 @@ export function Foliobot() {
                     <button
                       key={question}
                       type="button"
-                      onClick={() => handleSuggestion(question)} disabled={isLoading}
+                      onClick={() => handleSuggestion(question)} disabled={isLoading} aria-describedby="foliobot-privacy"
                       className="min-h-11 w-full rounded-lg border border-border/60 bg-background px-3 py-2 text-left text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       {question}
@@ -359,7 +357,7 @@ export function Foliobot() {
             )}
           </div>
 
-          <label className="flex min-h-11 shrink-0 cursor-pointer items-start gap-2 border-t border-border/60 px-3 py-2 text-xs leading-relaxed text-muted-foreground"><input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-primary" checked={allowProvider} disabled={isLoading} onChange={e=>setAllowProvider(e.target.checked)} /> Allow external AI via OpenRouter (sends recent chat history). Do not include private or confidential content.</label>
+          <p id="foliobot-privacy" className="shrink-0 border-t border-border/60 px-3 py-2 text-xs leading-relaxed text-muted-foreground">Sending a question may send this question alone to OpenRouter for AI guidance. Gallery matches stay local. Do not include personal details, secrets or confidential content.</p>
           {/* Input */}
           <form
             onSubmit={handleSubmit}
@@ -380,6 +378,7 @@ export function Foliobot() {
               type="submit"
               disabled={!input.trim() || isLoading}
               aria-label="Send message"
+              aria-describedby="foliobot-privacy"
               className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
             >
               {isLoading ? (

@@ -5,7 +5,7 @@ import { ProvenanceRepositoryPrisma } from "@/persistence/provenance-repository-
 import { checkRateLimit, getClientIp, RATE_LIMITS } from "@/lib/rate-limit";
 import { GalleryQuerySchema } from "@/lib/gallery-query";
 import { curationRating, curationLabel, requestedQualityLevels } from "@/lib/curation-rating";
-import { ChatRequest, MAX_BODY, BodyLimitError, readBoundedJSON, parseDailyCap, providerReply } from "@/lib/chat-guard";
+import { ChatRequest, MAX_BODY, BodyLimitError, readBoundedJSON, parseDailyCap, providerReply, containsSensitiveChatText } from "@/lib/chat-guard";
 import { reserveChatBudget } from "@/lib/chat-budget";
 
 const roles: [RegExp,string][]=[
@@ -53,11 +53,15 @@ export async function POST(request:Request){
   const messages=parsed.data.messages;
   const last=messages[messages.length-1].content;
   const asksAdvice=parsed.data.intent==="advice";
+  const question=last.toLowerCase().replace(/[.!?]+$/,"").trim();
+  if(asksAdvice&&question==="what is foliomuse")return reply("FolioMuse is a curated gallery of real, attributed portfolio references. Discover approaches by profession, style and technology, then use the examples to build your own original portfolio.");
+  if(asksAdvice&&question==="how does the curation rating work")return reply("Curation ratings record the editorial assessment of a reference, not visitor votes. The gallery prioritizes useful, original portfolios with verified attribution; a rating is not a new AI assessment.");
   let portfolios;
   try{portfolios=asksAdvice?[]:await search(last)}catch{return reply("Gallery search is temporarily unavailable. Please try browsing again later.",[],503)}
   if(portfolios.length)return reply(`Found ${portfolios.length} portfolios matching your search. Explore the attributed examples below for inspiration, not copying. Ratings reflect the recorded editorial curation level, not user reviews or a new assessment.`,portfolios);
+  if(parsed.data.allowProvider&&containsSensitiveChatText(last))return reply("AI guidance was not performed because your submission appears to contain contact or credential information. Remove those details and try again. Gallery browsing remains available.");
   const guidance=await providerReply({allowProvider:parsed.data.allowProvider,apiKey:process.env.OPENROUTER_API_KEY,model:process.env.OPENROUTER_MODEL,
     dailyCap:parseDailyCap(process.env.CHAT_DAILY_CAP),reserve:reserveChatBudget,messages});
-  if(asksAdvice)return reply(guidance?`General AI guidance: ${guidance}`:"AI guidance was not performed. Enable external AI if you wish to share this content, or try again later.");
+  if(asksAdvice)return reply(guidance?`General AI guidance: ${guidance}`:"AI guidance was not performed. Local portfolio tips: explain your role and the problem clearly; show your process and verifiable results; make your headings and primary action easy to scan. Browse the gallery for attributed examples. Try AI guidance again later.");
   return reply(guidance?`No matching gallery portfolios found. General AI guidance: ${guidance}`:"No matching portfolios found. Try a specific profession, style or creator name, or browse the gallery.");
 }

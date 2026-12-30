@@ -8,7 +8,6 @@ export function SectionAnalyzer() {
   const [content, setContent] = useState("");
   const [feedback, setFeedback] = useState("");
   const [loading, setLoading] = useState(false);
-  const [allowProvider, setAllowProvider] = useState(false);
 
   async function handleAnalyze() {
     if (!content.trim() || content.length > 1000 || loading) return;
@@ -20,7 +19,7 @@ export function SectionAnalyzer() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          intent: "advice", allowProvider,
+          intent: "advice", allowProvider: true,
           messages: [
             {
               role: "user",
@@ -72,11 +71,12 @@ Provide concise, actionable feedback for each category.`,
         className="min-h-[120px] w-full rounded-lg border border-border bg-background p-3 text-sm placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-1 focus:ring-ring"
       />
 
-      <label className="mt-3 flex items-start gap-2 text-xs text-muted-foreground"><input type="checkbox" checked={allowProvider} onChange={e=>setAllowProvider(e.target.checked)} /> Allow sending this section to OpenRouter for AI feedback. Do not include secrets or confidential content.</label>
+      <p id="section-analyzer-privacy" className="mt-3 text-xs leading-relaxed text-muted-foreground">Analyze with AI may send the pasted section to OpenRouter for feedback if available. Remove personal details, secrets and confidential content first.</p>
       <button
         type="button"
         onClick={handleAnalyze}
-        disabled={!content.trim() || loading}
+        aria-describedby="section-analyzer-privacy"
+        disabled={!content.trim() || content.length > 1000 || loading}
         className="mt-3 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {loading ? (
@@ -87,7 +87,7 @@ Provide concise, actionable feedback for each category.`,
         ) : (
           <>
             <Send className="h-4 w-4" />
-            Analyze Section
+            Analyze with AI
           </>
         )}
       </button>
