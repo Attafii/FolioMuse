@@ -12,3 +12,7 @@ Chat separately requires explicit external AI opt-in (default false), validated 
 ### Latest beta gate (supersedes process-local-only status)
 
 Production HTTP POST now requires explicit `MCP_PUBLIC_LAUNCH_READY=true`, trusted Vercel ingress, configured DB, a separate 32-byte minimum `MCP_PUBLIC_RATE_SECRET`, and allowed atomic `PublicMcpQuota` reservation. The unapplied staging draft `prisma/drafts/public-mcp-quota.sql` enforces 30/minute and 500/day per normalized IPv4 or IPv6 /64 client pseudonym, 300/minute and 5,000/day globally. DB or configuration unavailable returns 503 and keeps the guide visible as launch pending. HTTP 429 indicates actual cap exhaustion. Staged SQL and exact SDK transport tests pass; real production ingress, migration, cleanup and multi-instance load remain launch gates. No public MCP activation occurred.
+
+
+### Local hardening candidate (not deployed)
+- Production uses only Vercel's canonical x-vercel-forwarded-for IP; missing or chained headers fail closed. Global quota is reserved first within an interactive transaction; denial of either global or client reservation rolls back both, preventing extra client-row growth and global quota loss from denied clients. Accepted requests delete at most 100 client rows older than two days using the draft updatedAt index. A daily cleanup plan is still required for idle periods. No production quota table or environment change was made.
