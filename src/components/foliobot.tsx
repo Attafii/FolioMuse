@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Send, X, Bot, User, Loader2, ExternalLink, Star, MessageCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { CHAT_MESSAGE_LIMIT, recentChatHistory } from "@/lib/chat-history";
+import { hasGallerySearchIntent } from "@/lib/portfolio-role";
 
 /**
  * Foliobot — AI chat assistant for FolioMuse.
@@ -101,7 +102,7 @@ export function Foliobot() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           messages: recentChatHistory(messages, userMessage.content),
-          intent: /^(?:how|what|why|review|analy[sz]e)\b/i.test(userMessage.content) ? "advice" : "search",
+          intent: hasGallerySearchIntent(userMessage.content) ? "search" : /^(?:how|what|why|review|analy[sz]e)\b/i.test(userMessage.content) ? "advice" : "search",
           allowProvider: true,
         }),
       });

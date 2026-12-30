@@ -3,7 +3,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 vi.mock("../data",()=>({
  USAGE_NOTE:"Reference & derive only. Never copy.",
- searchAcceptedFiltered:vi.fn(async()=>({total:1,items:[{id:"fixture-1",title:"Sample",creatorRole:"Designer",qualityLevel:"L4",attribution:{creatorName:"Fixture",sourceUrl:"https://example.test"},styleTags:[],stackTags:[],mediaUrl:null}]})),
+ searchAcceptedFiltered:vi.fn(async()=>({total:1,items:[{id:"fixture-1",title:"Sample",creatorRole:"Designer",qualityLevel:"L4",status:"ACCEPTED",complianceStatus:"PASS",duplicateOfId:null,consentTier:"DISPLAY",attribution:{creatorName:"Fixture",sourceUrl:"https://example.test"},styleTags:[],stackTags:[],mediaUrl:null}]})),
  getPortfolioReference:vi.fn(async()=>null),getAggregatedPatterns:vi.fn(async()=>[]),listAcceptedSummaries:vi.fn(async()=>[]),matchResumeToSummaries:vi.fn(()=>[])
 }));
 import { createServer } from "../server-factory";

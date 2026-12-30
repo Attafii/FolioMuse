@@ -114,3 +114,10 @@ Date: 2026-12-28
 Status: Draft, owner approved implementation foundation only.
 Context: Free discovery must remain open while potential paid workflows are tested.
 Decision: Build a separately authenticated private-board foundation with server-side bounded entitlements; keep existing local bookmark/collection feature set and all free public discovery. No payment or external auth activation. Preserve owned notes and boards on downgrade. See ADR-0009 and docs/MEMBERSHIP_FOUNDATION.md. Production launch requires separate configuration and migration approval.
+
+## D-12 - Role-safe recommendations and explicit free-only guidance (local source)
+
+Date: 2026-12-30
+Status: Local source decision, production activation gated.
+Context: Role-first discovery must return accepted examples for the requested position, not unrelated portfolios inferred from incidental technology. External AI guidance should be easy to use without unnecessary interaction while preserving meaningful informed submission.
+Decision: Share a boundary-safe role resolver across Foliobot and MCP. Filter exact requested roles before bounded ranking; disclose related-family references only when exact specialty is unavailable. Never substitute unrelated roles or invent a match. Explicit send/analyze actions disclose the external recipient and submit only the latest question/section; reject obvious credentials/contact text, require explicit free-only model, privacy routing and durable quotas. MCP quota reservations commit or roll back atomically and bounded expiry cleanup preserves the read-only tool boundary. Production quota migration, provider health and public MCP activation remain separately reviewed. Related: docs/AI_MCP_RELEASE_REVIEW.md, docs/CHAT_TRUST_AND_QUOTA.md, docs/MCP_TRANSPORT_TRUST.md.

@@ -24,6 +24,7 @@ import {
 import { ProvenanceRepositoryPrisma } from "@/persistence/provenance-repository-prisma";
 import type { ProvenanceRebuildQueue } from "@/domain/provenance/ports";
 import type { GalleryItemSummary } from "@/domain/curation/types";
+export { matchResumeToSummaries, type ResumeMatch } from "@/lib/portfolio-role";
 import { loadPortfolioDetail } from "@/lib/load-portfolio-detail";
 import { GalleryQuerySchema, buildPublicGalleryWhere } from "@/lib/gallery-query";
 import { LicenceIdSchema, derivePermissionResult } from "@/domain/provenance/schemas";
@@ -75,104 +76,10 @@ export function aggregatePatternRows(rows:PatternRow[]):AggregatedPattern[]{
   }).sort((a,b)=>b.itemCount-a.itemCount);
 }
 
-const ROLE_KEYWORDS: Record<string, string[]> = {
-  frontend: ["Frontend"],
-  "front end": ["Frontend"],
-  ui: ["Designer", "Frontend"],
-  ux: ["Designer"],
-  design: ["Designer"],
-  backend: ["Backend"],
-  api: ["Backend"],
-  "full stack": ["Full Stack"],
-  fullstack: ["Full Stack"],
-  ai: ["AI/ML"],
-  ml: ["AI/ML"],
-  "machine learning": ["AI/ML"],
-  mobile: ["Mobile"],
-  ios: ["Mobile"],
-  android: ["Mobile"],
-  flutter: ["Mobile"],
-  "react native": ["Mobile"],
-  devops: ["DevOps"],
-  sre: ["DevOps"],
-  cloud: ["DevOps"],
-  data: ["Data"],
-  game: ["Game Dev"],
-  security: ["Security"],
-};
-
-export interface ResumeMatch {
-  item: GalleryItemSummary;
-  score: number;
-  reasons: string[];
-}
-
-/**
- * Metadata-only resume matcher. Scores each summary on:
- *  - role alignment with roles implied by the resume text (+3)
- *  - style/stack tag overlap with resume keywords (+1 per tag, cap 5)
- *  - curated quality L3/L4 bonus (+2/+3)
- * Pure function â€” trivially unit-testable, no DB.
- */
-export function matchResumeToSummaries(
-  resumeText: string,
-  items: GalleryItemSummary[],
-  limit: number,
-): ResumeMatch[] {
-  const text = resumeText.toLowerCase();
-
-  const roleBoosts = new Set<string>();
-  for (const [kw, roles] of Object.entries(ROLE_KEYWORDS)) {
-    if (text.includes(kw)) for (const r of roles) roleBoosts.add(r);
-  }
-
-  const stop = new Set([
-    "the","and","with","for","from","this","that","have","has","are","was","were",
-    "our","your","their","will","been","into","over","under","about","work",
-    "working","experience","years","year","team","teams","project","projects",
-    "built","build","building","using","used","strong","good","great","skills",
-    "skill","developer","engineer","development","software","web","apps","app",
-  ]);
-  const keywords = new Set(
-    (resumeText.toLowerCase().match(/[a-z][a-z+#.\-]{2,}/g) ?? []).filter((w) => !stop.has(w)),
-  );
-
-  const matches: ResumeMatch[] = [];
-  for (const item of items) {
-    const reasons: string[] = [];
-    let score = 0;
-
-    if (roleBoosts.has(item.creatorRole)) {
-      score += 3;
-      reasons.push(`ROLE_MATCH:${item.creatorRole}`);
-    }
-
-    let tagHits = 0;
-    for (const tag of [...item.styleTags, ...item.stackTags]) {
-      const t = tag.toLowerCase();
-      if (keywords.has(t) || [...keywords].some((k) => t.length > 3 && k.includes(t))) {
-        tagHits += 1;
-        if (tagHits <= 5) reasons.push(`TAG_MATCH:${tag}`);
-      }
-    }
-    score += Math.min(tagHits, 5);
-
-    if (score === 0) continue;
-    if (item.qualityLevel === "L4") { score += 3; reasons.push("QUALITY:L4"); }
-    else if (item.qualityLevel === "L3") { score += 2; reasons.push("QUALITY:L3"); }
-
-    if (score > 0) matches.push({ item, score, reasons });
-  }
-
-  return matches.sort((a, b) => b.score - a.score).slice(0, limit);
-}
-
-// â”€â”€ DB-backed accessors (thin, read-only) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-
-export async function listAcceptedSummaries(): Promise<GalleryItemSummary[]> {
+export async function listAcceptedSummaries(roles?:string[]): Promise<GalleryItemSummary[]> {
   const items:GalleryItemSummary[]=[];
   for(let page=1;page<=5;page++){
-    const result=await curation.listAcceptedFiltered(GalleryQuerySchema.parse({sort:"newest",page,pageSize:100}));
+    const result=await curation.listAcceptedFiltered(GalleryQuerySchema.parse({role:roles,sort:"quality",page,pageSize:100}));
     items.push(...result.items);
     if(result.items.length<100||items.length>=result.total)break;
   }

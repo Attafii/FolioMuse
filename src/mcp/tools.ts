@@ -23,6 +23,7 @@ import {
 } from "./data";
 import { curationRating } from "@/lib/curation-rating";
 import type { GalleryItemSummary } from "@/domain/curation/types";
+import { resolvePortfolioRole, isRoleOnlyQuery, isNaturalRoleQuery, matchesPortfolioRole, uniquePublicPortfolioSummaries, isExactRole, relatedRoleLabels } from "@/lib/portfolio-role";
 
 /** Attribution-safe wire shape for summaries (deliberately minimal). */
 function toSummaryWire(item: GalleryItemSummary) {
@@ -58,11 +59,11 @@ export const TOOLS: ToolDef[] = [
     name: "search_portfolios",
     description:
       "Search the FolioMuse gallery of real, attributed portfolios. " +
-      "Filter by free-text query, exact role (Designer|Frontend|Backend|Full Stack|AI/ML|Mobile|DevOps|Data|Game Dev|Security), " +
+      "Filter by free-text query or requested role/role alias (QA|Product Designer|Designer|Frontend|Backend|Full Stack|AI/ML|Mobile|DevOps|Data|Game Dev|Security), " +
       "and/or tags. Returns attribution-safe metadata, editorial curation levels (not reviews) and live screenshot URLs only.",
     inputSchema: z.object({
       q: z.string().max(120).optional().describe("Free text matched against title, creator, role, and tags."),
-      role: z.string().max(20).optional().describe("Exact role filter (case-insensitive)."),
+      role: z.string().max(40).optional().describe("Exact role filter (case-insensitive)."),
       tag: z.string().max(40).optional().describe("Match items carrying this style or stack tag."),
       limit: LimitSchema.describe("Max results (1-25)."),
     }),
@@ -70,39 +71,37 @@ export const TOOLS: ToolDef[] = [
       const args = (await z
         .object({
           q: z.string().max(120).optional(),
-          role: z.string().max(20).optional(),
+          role: z.string().max(40).optional(),
           tag: z.string().max(40).optional(),
           limit: LimitSchema.optional(),
         })
         .parseAsync(raw ?? {})) as { q?: string; role?: string; tag?: string; limit?: number };
 
       const limit = Math.min(args.limit ?? 10, 25);
+      const target=resolvePortfolioRole(args.role?.trim()||args.q?.trim()||"");
+      const roleQuery=Boolean(target&&args.q&&(args.role?isRoleOnlyQuery(args.q,target):isNaturalRoleQuery(args.q,target)));
       const base = {
-        q: args.q?.trim() || undefined,
-        role: args.role?.trim() ? [args.role.trim()] : undefined,
-        sort: "newest" as const,
+        q: roleQuery?undefined:args.q?.trim()||undefined,
+        role: args.role?.trim()?(target?.exact??[args.role.trim()]):target?.exact,
+        sort: "quality" as const,
         page: 1,
       };
 
-      // DB executes text/role/tag constraints (corpus is 2k+ items).
-      let page = await searchAcceptedFiltered({
-        ...base,
-        style: args.tag ? [args.tag] : undefined,
-        pageSize: limit,
-      });
-      if (page.items.length === 0 && args.tag) {
-        // Tag semantics span both tag arrays: retry against stackTags.
-        page = await searchAcceptedFiltered({
-          ...base,
-          stack: [args.tag],
-          pageSize: limit,
-        });
+      // Query exact specialist categories before considering the broader Designer family.
+      async function load(role?:string[]){
+        let page=await searchAcceptedFiltered({...base,role,style:args.tag?[args.tag]:undefined,pageSize:limit});
+        if(page.items.length===0&&args.tag)page=await searchAcceptedFiltered({...base,role,stack:[args.tag],pageSize:limit});
+        return page;
       }
-
+      let page=await load(base.role);
+      let results=uniquePublicPortfolioSummaries(page.items).filter(item=>!target||isExactRole(item.creatorRole,target)).slice(0,limit);
+      if(target&&!results.length){const related=relatedRoleLabels(target);if(related.length){page=await load(related);results=uniquePublicPortfolioSummaries(page.items).filter(item=>matchesPortfolioRole(item.creatorRole,target)).slice(0,limit);}}
       const payload = {
         totalMatchingGalleryItems: page.total,
-        matches: page.items.length,
-        results: page.items.slice(0, limit).map(toSummaryWire),
+        matches: results.length,
+        requestedRole:target?.label??args.role??null,
+        matchNote:results.length===0?`No matching approved references${target?` for ${target.label}`:args.role?` for ${args.role}`:""}; no unrelated roles substituted.`:target&&results.some(item=>!isExactRole(item.creatorRole,target))?`Related role-family references are not verified ${target.label} specialists.`:roleQuery?"Natural-language position was used as a role filter; specific skills are not verified by this search.":null,
+        results: results.map(toSummaryWire),
         usageNote: USAGE_NOTE,
       };
       return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }] };
@@ -191,9 +190,9 @@ export const TOOLS: ToolDef[] = [
   {
     name: "recommend_portfolios_for_resume",
     description:
-      "Given a developer's resume / bio text (skills, roles, technologies), rank a bounded eligible sample (up to 500 newest) and return the " +
-      "best-matching attributed portfolios to use as references, each with machine-readable reason codes " +
-      "(ROLE_MATCH / TAG_MATCH / QUALITY). Metadata-only; pair with get_portfolio_reference for details.",
+      "Given a developer's resume / bio text (skills, roles, technologies), rank a role-filtered bounded eligible sample (up to 500) and return the " +
+      "best-matching attributed portfolios for the requested role before skills/quality, each with machine-readable reason codes " +
+      "(ROLE_MATCH / ROLE_FAMILY_MATCH / TAG_MATCH / QUALITY). Metadata-only; pair with get_portfolio_reference for details.",
     inputSchema: z.object({
       resumeText: z.string().min(20).max(8000).describe("Plain-text resume, bio, or skills summary."),
       limit: LimitSchema.describe("Max recommendations (1-25)."),
@@ -203,10 +202,14 @@ export const TOOLS: ToolDef[] = [
         .object({ resumeText: z.string().min(20).max(8000), limit: LimitSchema.optional() })
         .parseAsync(raw ?? {})) as { resumeText: string; limit?: number };
 
-      const all = await listAcceptedSummaries();
+      const target=resolvePortfolioRole(args.resumeText);
+      let all = await listAcceptedSummaries(target?.exact);
+      if(target&&!uniquePublicPortfolioSummaries(all).some(item=>isExactRole(item.creatorRole,target))){const related=relatedRoleLabels(target);if(related.length)all=await listAcceptedSummaries(related);}
       const matches = matchResumeToSummaries(args.resumeText, all, args.limit ?? 8);
       const payload = {
         analyzedItems: all.length,
+        requestedRole:target?.label??null,
+        matchNote:matches.length===0?`No matching approved references${target?` for ${target.label}`:""}; no unrelated roles substituted.`:target&&matches.some(match=>!isExactRole(match.item.creatorRole,target))?`Related role-family references are not verified ${target.label} specialists.`:null,
         recommendations: matches.map((m) => ({
           score: m.score,
           reasons: m.reasons,

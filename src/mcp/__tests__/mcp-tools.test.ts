@@ -115,7 +115,7 @@ function summary(overrides: Partial<GalleryItemSummary>): GalleryItemSummary {
     status: "ACCEPTED",
     attribution: {
       creatorName: "C",
-      sourceUrl: "https://example.com",
+      sourceUrl: `https://example.com/${overrides.id??"x"}`,
       licenseType: "EXPLICIT_PERMISSION",
       consentDate: "2026-01-01T00:00:00.000Z",
     },
@@ -144,7 +144,7 @@ describe("matchResumeToSummaries", () => {
       items,
       10,
     );
-    expect(out[0].item.id).toBe("fe4"); // role + tag + L4
+    expect(out[0].item.id).toBe("fe"); // same role, more distinct matching tags (quality only breaks ties)
     expect(out.some((m) => m.item.id === "fe")).toBe(true);
     expect(out.every((m) => m.item.id !== "be" || m.score < out[0].score)).toBe(true);
     const feRec = out.find((m) => m.item.id === "fe")!;

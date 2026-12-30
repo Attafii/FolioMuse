@@ -25,11 +25,11 @@ describe("chat route privacy and explicit intent",()=>{
   expect((await unavailable.json()).content).toContain("Local portfolio tips");
   expect(spies.reserve).not.toHaveBeenCalled();expect(fetcher).not.toHaveBeenCalled();
  });
- it("uses explicit search intent and does not use AI if quota rejects",async()=>{
+ it("does not substitute external AI when an exact role has no gallery matches",async()=>{
   const fetcher=vi.spyOn(globalThis,"fetch").mockRejectedValue(Error("Should not call"));
   spies.reserve.mockResolvedValue(false);
   const res=await POST(req({intent:"search",allowProvider:true,messages:[{role:"user",content:"Find a frontend portfolio"}]}));
-  expect(res.status).toBe(200);expect(spies.search).toHaveBeenCalledOnce();expect(spies.reserve).toHaveBeenCalledOnce();expect(fetcher).not.toHaveBeenCalled();
+  expect(res.status).toBe(200);expect(spies.search).toHaveBeenCalledOnce();expect(spies.reserve).not.toHaveBeenCalled();expect(fetcher).not.toHaveBeenCalled();
   expect((await res.json()).content).toContain("No matching portfolios");
  });
 });

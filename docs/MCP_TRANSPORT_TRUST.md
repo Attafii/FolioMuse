@@ -16,3 +16,5 @@ Production HTTP POST now requires explicit `MCP_PUBLIC_LAUNCH_READY=true`, trust
 
 ### Local hardening candidate (not deployed)
 - Production uses only Vercel's canonical x-vercel-forwarded-for IP; missing or chained headers fail closed. Global quota is reserved first within an interactive transaction; denial of either global or client reservation rolls back both, preventing extra client-row growth and global quota loss from denied clients. Accepted requests delete at most 100 client rows older than two days using the draft updatedAt index. A daily cleanup plan is still required for idle periods. No production quota table or environment change was made.
+
+- Role matching now resolves exact requested position before technology or quality, queries exact role labels before the bounded sample, and explicitly annotates broader specialty family only when exact results are unavailable. See docs/AI_MCP_RELEASE_REVIEW.md for the source-only release gate and validated review-only quota DDL.
